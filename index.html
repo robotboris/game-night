@@ -155,6 +155,10 @@ body.tv #app{position:fixed;inset:0;padding:5vh 5vw;display:flex;flex-direction:
 .floatemo{position:fixed;bottom:5vh;font-size:7vh;animation:floatup 2.6s ease-out forwards;z-index:60;pointer-events:none}
 @keyframes floatup{from{transform:translateY(0);opacity:1}to{transform:translateY(-70vh);opacity:0}}
 
+/* Rock Bumpers TV */
+.rbwrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.rbwrap canvas{height:100%;width:auto;max-width:100%;border-radius:1.5vh;background:#05040d;display:block}
+
 /* ---------- Phone ---------- */
 body.phone{overscroll-behavior:none;overflow:auto;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:manipulation;font-size:18px}
 body.phone #app{min-height:100%;max-width:520px;margin:0 auto;padding:24px 20px calc(24px + env(safe-area-inset-bottom))}
@@ -214,6 +218,16 @@ body.phone #app{min-height:100%;max-width:520px;margin:0 auto;padding:24px 20px 
 .pbcard .fa{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px}
 .pbsent{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:48px;font-weight:900;background:#0b3a22;gap:10px}
 .emogrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}
+.rbpad{position:fixed;inset:0;display:flex;flex-direction:column;background:#0b0918;touch-action:none;overscroll-behavior:none;user-select:none;-webkit-user-select:none;
+  padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.rbinfo{display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:space-between;align-items:center;font-weight:800;font-size:16px;padding:6px 4px}
+.rbinfo .tag{background:var(--panel2);border-radius:99px;padding:4px 10px}
+.rbcontrols{flex:1;display:grid;grid-template-columns:1.25fr 1fr;gap:10px;min-height:0}
+.rbstick{position:relative;border-radius:24px;background:#ffffff08;touch-action:none}
+.rbbase{position:absolute;left:50%;top:50%;width:170px;height:170px;margin:-85px 0 0 -85px;border-radius:50%;border:4px solid var(--c);background:#ffffff0d}
+.rbknob{position:absolute;left:50%;top:50%;width:74px;height:74px;margin:-37px 0 0 -37px;border-radius:50%;background:var(--c);box-shadow:0 0 18px var(--c)}
+.rbfire{border:none;border-radius:24px;background:var(--c);color:#111;font-size:30px;font-weight:900;touch-action:none;box-shadow:inset 0 -8px 0 #0004}
+.rbfire.on{filter:brightness(1.35);transform:scale(.97)}
 .emogrid button{font-size:40px;border:none;border-radius:16px;background:var(--panel2);aspect-ratio:1.4;cursor:pointer}
 </style>
 </head>
@@ -598,7 +612,7 @@ const FIREBASE_CONFIG = {
   appId: "1:236361412854:web:11e12db36385e4c3a93cd7"
 };
 
-const VERSION = '0.4';
+const VERSION = '0.5';
 const STALE_MS = 24 * 60 * 60 * 1000;
 const ROOM_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 const EMOJIS = ['🦊','🐼','🐸','🐙','🦄','🐯','🐵','🐧','🦖','🐝','🐢','🦁','🐨','🦉','🐳','🍕','🌮','🍩','🚀','👾','⚡','🎸','🏀','🌈'];
@@ -671,6 +685,11 @@ const Sound = {
       win: () => [523, 659, 784, 1047].forEach((f, i) => this.tone(f, .22, 'triangle', .18, i * .1)),
       fail: () => this.tone(180, .35, 'sawtooth', .12),
       tick: () => this.tone(1400, .04, 'square', .06),
+      pew: () => this.tone(1100 + Math.random() * 300, .06, 'square', .025),
+      bonk: () => { this.tone(260, .08, 'triangle', .15); this.tone(180, .1, 'triangle', .12, .03); },
+      crunch: () => { this.tone(120, .15, 'sawtooth', .1); this.tone(90, .2, 'square', .06, .02); },
+      chime: () => { this.tone(1320, .12, 'sine', .12); this.tone(1760, .18, 'sine', .1, .08); },
+      alert: () => { this.tone(660, .15, 'square', .08); this.tone(880, .15, 'square', .08, .18); },
       whoosh: () => { this.tone(500, .12, 'sine', .1); this.tone(900, .1, 'sine', .08, .05); },
       boom: () => { this.tone(70, .8, 'sawtooth', .3); this.tone(45, 1, 'square', .25, .02); this.tone(110, .5, 'sawtooth', .2, .05); }
     };
@@ -2054,8 +2073,549 @@ const PassBomb = {
   }
 };
 
-const GAMES = { 'quick-draw': QuickDraw, 'buzzer-blitz': BuzzerBlitz, 'who-said-it': WhoSaidIt, 'pass-bomb': PassBomb };
-const GAME_LIST = [BuzzerBlitz, WhoSaidIt, PassBomb, QuickDraw];
+/* ---------------- ROCK BUMPERS ---------------- */
+const RB = {
+  W: 1920, H: 1080,
+  ROUND_S: 180,
+  SHIP_R: 22, MAX_SPEED: 320, ACCEL: 520, TURN: 6, DRAG: 0.985,
+  FIRE_CD: 0.4, BULLET_SPEED: 650, BULLET_LIFE: 1.1,
+  KNOCK: 380, KNOCK_MEGA: 650, SPIN: 1.0, SPIN_MEGA: 1.5,
+  RESPAWN_S: 3, SHIELD_S: 2, UNDERDOG_SHIELD_S: 3.5,
+  ROCK: { L: { r: 70, pts: 50, v: [40, 80] }, M: { r: 40, pts: 75, v: [70, 120] }, S: { r: 22, pts: 100, v: [100, 170] } },
+  WAVES: [[0, 4, 1], [45, 6, 1], [90, 8, 1.1], [135, 10, 1.3]], // [time s, large rocks, speed mult]
+  MAX_ROCKS: 30, CRASH_PTS: 100, KO_PTS: 250, KO_LEADER_PTS: 500, KO_WINDOW: 2,
+  LOOT: {
+    spread: { icon: '🔱', name: 'Spread Shot', kind: 'w', dur: 12 },
+    rapid: { icon: '⚡', name: 'Rapid Fire', kind: 'w', dur: 10 },
+    pierce: { icon: '🗡️', name: 'Piercing', kind: 'w', dur: 10 },
+    mega: { icon: '🥊', name: 'Mega Knockback', kind: 'w', dur: 12 },
+    homing: { icon: '🎯', name: 'Homing', kind: 'w', dur: 10 },
+    shield: { icon: '🛡️', name: 'Crash Shield', kind: 'd', dur: 0 },
+    armor: { icon: '🦾', name: 'Heavy Armor', kind: 'd', dur: 15 }
+  }
+};
+
+const RockBumpers = {
+  id: 'rock-bumpers', name: 'Rock Bumpers', emoji: '☄️', minPlayers: 1, liveCanvas: true,
+  blurb: 'Blast rocks, grab glowing loot, and bump your family into asteroids!',
+
+  // ---------- setup ----------
+  hostStart(H) {
+    const g = this;
+    const cv = document.createElement('canvas');
+    cv.width = RB.W; cv.height = RB.H;
+    H.rb = {
+      cv, ctx: cv.getContext('2d'), ships: {}, rocks: [], bullets: [], pickups: [], parts: [],
+      t: 0, timeLeft: RB.ROUND_S, waveIdx: 0, nextSpecial: 12 + Math.random() * 6, score: {},
+      running: true, last: 0, syncAcc: 0, dirty: true, alerted: false, pewAt: 0,
+      stars: Array.from({ length: 140 }, () => ({ x: Math.random() * RB.W, y: Math.random() * RB.H, a: Math.random() * 0.6 + 0.2 })),
+      hud: {}
+    };
+    this.syncShips(H);
+    H.setState({ phase: 'rb-intro', roundId: rid(), endsAt: 0, hud: {}, results: null });
+    H.later(() => this.go(H), 3000);
+    const loop = ts => {
+      if (!H.rb || !H.rb.running) return;
+      const rb = H.rb;
+      const dt = rb.last ? Math.min(0.05, (ts - rb.last) / 1000) : 0;
+      rb.last = ts;
+      if (H.state.phase === 'rb-play' && !H.state.paused) g.update(H, dt);
+      g.draw(H);
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  },
+  go(H) {
+    const rb = H.rb;
+    rb.timeLeft = RB.ROUND_S; rb.t = 0; rb.waveIdx = 0;
+    H.setState({ phase: 'rb-play', endsAt: Math.round(H.serverNow() + rb.timeLeft * 1000) });
+  },
+  hostStop(H) { if (H.rb) H.rb.running = false; },
+
+  syncShips(H) {
+    const rb = H.rb;
+    H.namedPlayers().forEach(p => {
+      if (!rb.ships[p.uid]) {
+        const sp = this.safeSpot(rb);
+        rb.ships[p.uid] = { uid: p.uid, x: sp.x, y: sp.y, vx: 0, vy: 0, a: -Math.PI / 2, cd: 0, spinT: 0, deadT: 0,
+          invT: RB.SHIELD_S, weapon: null, wT: 0, def: null, dT: 0, hitBy: null, hitAt: -99, hits: 0, crashes: 0 };
+        rb.score[p.uid] = rb.score[p.uid] || 0;
+      }
+      const sh = rb.ships[p.uid];
+      sh.name = p.name; sh.color = p.color || '#ccc'; sh.emoji = p.emoji || '🙂';
+      sh.on = p.connected !== false;
+    });
+  },
+  hostOnInputs(H) { if (H.rb && Object.keys(H.players).some(u => !H.rb.ships[u] || H.rb.ships[u].on !== (H.players[u].connected !== false))) this.syncShips(H); },
+
+  safeSpot(rb) {
+    let best = { x: RB.W / 2, y: RB.H / 2 }, bestD = -1;
+    for (let i = 0; i < 24; i++) {
+      const c = { x: 150 + Math.random() * (RB.W - 300), y: 150 + Math.random() * (RB.H - 300) };
+      let d = 1e9;
+      rb.rocks.forEach(r => { d = Math.min(d, Math.hypot(r.x - c.x, r.y - c.y) - r.r); });
+      Object.values(rb.ships).forEach(s => { if (!s.deadT) d = Math.min(d, Math.hypot(s.x - c.x, s.y - c.y) - 60); });
+      if (d > bestD) { bestD = d; best = c; }
+    }
+    return best;
+  },
+
+  makeRock(size, x, y, speedMul, special) {
+    const def = RB.ROCK[size], ang = Math.random() * Math.PI * 2, sp = (def.v[0] + Math.random() * (def.v[1] - def.v[0])) * (speedMul || 1);
+    return { id: rid(), size, r: def.r, x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, rot: 0, vr: (Math.random() - 0.5) * 1.2,
+      shape: Array.from({ length: 11 }, () => 0.75 + Math.random() * 0.4), special: !!special };
+  },
+  spawnEdgeRock(rb, mul, special) {
+    const side = randInt(0, 3);
+    const x = side === 0 ? -60 : side === 1 ? RB.W + 60 : Math.random() * RB.W;
+    const y = side === 2 ? -60 : side === 3 ? RB.H + 60 : Math.random() * RB.H;
+    const r = this.makeRock('L', x, y, mul, special);
+    // aim roughly toward the middle so it enters the screen
+    const toC = Math.atan2(RB.H / 2 - y, RB.W / 2 - x) + (Math.random() - 0.5) * 0.8, sp = Math.hypot(r.vx, r.vy);
+    r.vx = Math.cos(toC) * sp; r.vy = Math.sin(toC) * sp;
+    rb.rocks.push(r);
+  },
+
+  wrap(o, pad) {
+    pad = pad || 0;
+    if (o.x < -pad) o.x += RB.W + pad * 2; else if (o.x > RB.W + pad) o.x -= RB.W + pad * 2;
+    if (o.y < -pad) o.y += RB.H + pad * 2; else if (o.y > RB.H + pad) o.y -= RB.H + pad * 2;
+  },
+  boom(rb, x, y, color, n) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, v = 60 + Math.random() * 260;
+      rb.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.5 + Math.random() * 0.6, color });
+    }
+    if (rb.parts.length > 400) rb.parts.splice(0, rb.parts.length - 400);
+  },
+  leader(rb) {
+    let best = null, bs = 0;
+    Object.entries(rb.score).forEach(([u, v]) => { if (v > bs) { bs = v; best = u; } });
+    return best;
+  },
+  addPts(rb, u, pts) { rb.score[u] = Math.max(0, (rb.score[u] || 0) + pts); rb.dirty = true; },
+
+  // ---------- physics ----------
+  update(H, dt) {
+    const rb = H.rb, ships = Object.values(rb.ships);
+    rb.t += dt; rb.timeLeft -= dt;
+    // waves
+    while (rb.waveIdx < RB.WAVES.length && rb.t >= RB.WAVES[rb.waveIdx][0]) {
+      const [, n, mul] = RB.WAVES[rb.waveIdx];
+      for (let i = 0; i < n && rb.rocks.length < RB.MAX_ROCKS; i++) this.spawnEdgeRock(rb, mul, false);
+      rb.waveIdx++; rb.dirty = true;
+    }
+    // keep at least a few rocks around
+    if (rb.rocks.length < 3) this.spawnEdgeRock(rb, 1, false);
+    // loot rocks
+    rb.nextSpecial -= dt;
+    if (rb.nextSpecial <= 0) {
+      rb.nextSpecial = 15 + Math.random() * 5;
+      if (rb.rocks.filter(r => r.special).length < 2) { this.spawnEdgeRock(rb, 0.8, true); Sound.play('chime'); }
+    }
+    // ships
+    const under = this.underdogs(rb);
+    ships.forEach(s => {
+      if (!s.on) return;
+      if (s.deadT > 0) {
+        s.deadT -= dt;
+        if (s.deadT <= 0) {
+          const sp = this.safeSpot(rb);
+          Object.assign(s, { x: sp.x, y: sp.y, vx: 0, vy: 0, deadT: 0, spinT: 0, invT: under.has(s.uid) ? RB.UNDERDOG_SHIELD_S : RB.SHIELD_S });
+        }
+        return;
+      }
+      s.invT = Math.max(0, s.invT - dt); s.cd -= dt;
+      if (s.weapon) { s.wT -= dt; if (s.wT <= 0) { s.weapon = null; rb.dirty = true; } }
+      if (s.def === 'armor') { s.dT -= dt; if (s.dT <= 0) { s.def = null; rb.dirty = true; } }
+      const inp = H.inputs[s.uid] || {};
+      const ix = Math.max(-1, Math.min(1, Number(inp.x) || 0)), iy = Math.max(-1, Math.min(1, Number(inp.y) || 0));
+      const mag = Math.min(1, Math.hypot(ix, iy));
+      if (s.spinT > 0) { s.spinT -= dt; s.a += 12 * dt; }
+      else if (mag > 0.2) {
+        const target = Math.atan2(iy, ix);
+        let d = target - s.a; d = Math.atan2(Math.sin(d), Math.cos(d));
+        s.a += Math.max(-RB.TURN * dt, Math.min(RB.TURN * dt, d));
+        const align = Math.max(0, Math.cos(d));
+        s.vx += Math.cos(s.a) * RB.ACCEL * mag * align * dt;
+        s.vy += Math.sin(s.a) * RB.ACCEL * mag * align * dt;
+      }
+      const drag = Math.pow(RB.DRAG, dt * 60);
+      s.vx *= drag; s.vy *= drag;
+      const sp = Math.hypot(s.vx, s.vy), max = s.spinT > 0 ? RB.KNOCK_MEGA : RB.MAX_SPEED;
+      if (sp > max) { s.vx *= max / sp; s.vy *= max / sp; }
+      s.x += s.vx * dt; s.y += s.vy * dt; this.wrap(s, 20);
+      // fire
+      if (inp.f && s.cd <= 0 && s.spinT <= 0) this.fire(rb, s);
+    });
+    // ship vs ship bounce
+    for (let i = 0; i < ships.length; i++) for (let j = i + 1; j < ships.length; j++) {
+      const a = ships[i], b = ships[j];
+      if (!a.on || !b.on || a.deadT || b.deadT) continue;
+      const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
+      if (d > 0 && d < RB.SHIP_R * 2) {
+        const nx = dx / d, ny = dy / d, ov = RB.SHIP_R * 2 - d;
+        a.x -= nx * ov / 2; a.y -= ny * ov / 2; b.x += nx * ov / 2; b.y += ny * ov / 2;
+        const rel = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
+        if (rel > 0) {
+          a.vx -= rel * nx; a.vy -= rel * ny; b.vx += rel * nx; b.vy += rel * ny;
+          a.hitBy = b.uid; a.hitAt = rb.t; b.hitBy = a.uid; b.hitAt = rb.t;
+          Sound.play('bonk');
+        }
+      }
+    }
+    // rocks
+    rb.rocks.forEach(r => { r.x += r.vx * dt; r.y += r.vy * dt; r.rot += r.vr * dt; this.wrap(r, r.r); });
+    // bullets
+    rb.bullets.forEach(b => {
+      b.life -= dt;
+      if (b.homing) {
+        let tgt = null, best = 420;
+        rb.rocks.forEach(r => { const d = Math.hypot(r.x - b.x, r.y - b.y); if (d < best) { best = d; tgt = r; } });
+        if (tgt) {
+          const want = Math.atan2(tgt.y - b.y, tgt.x - b.x), cur = Math.atan2(b.vy, b.vx), sp = Math.hypot(b.vx, b.vy);
+          let d = Math.atan2(Math.sin(want - cur), Math.cos(want - cur));
+          const na = cur + Math.max(-4 * dt, Math.min(4 * dt, d));
+          b.vx = Math.cos(na) * sp; b.vy = Math.sin(na) * sp;
+        }
+      }
+      b.x += b.vx * dt; b.y += b.vy * dt; this.wrap(b);
+    });
+    this.collide(H, dt);
+    rb.bullets = rb.bullets.filter(b => b.life > 0);
+    // pickups
+    rb.pickups.forEach(p => { p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.99; p.vy *= 0.99; this.wrap(p); });
+    rb.pickups = rb.pickups.filter(p => p.life > 0);
+    // particles
+    rb.parts.forEach(p => { p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.96; p.vy *= 0.96; });
+    rb.parts = rb.parts.filter(p => p.life > 0);
+    // timer
+    if (!rb.alerted && rb.timeLeft <= 15) { rb.alerted = true; Sound.play('alert'); }
+    if (rb.timeLeft <= 0) return this.endRound(H);
+    // phone sync
+    rb.syncAcc += dt;
+    if (rb.syncAcc >= 0.3 && rb.dirty) { rb.syncAcc = 0; rb.dirty = false; this.pushHud(H); }
+  },
+
+  underdogs(rb) {
+    const sorted = Object.entries(rb.score).sort((a, b) => a[1] - b[1]).map(e => e[0]);
+    return new Set(sorted.slice(0, Math.floor(sorted.length / 3)));
+  },
+
+  fire(rb, s) {
+    const w = s.weapon;
+    s.cd = w === 'rapid' ? RB.FIRE_CD / 2 : RB.FIRE_CD;
+    const angles = w === 'spread' ? [-0.26, 0, 0.26] : [0];
+    angles.forEach(da => {
+      const a = s.a + da;
+      rb.bullets.push({ owner: s.uid, color: s.color, x: s.x + Math.cos(a) * 26, y: s.y + Math.sin(a) * 26,
+        vx: Math.cos(a) * RB.BULLET_SPEED + s.vx * 0.5, vy: Math.sin(a) * RB.BULLET_SPEED + s.vy * 0.5,
+        life: RB.BULLET_LIFE, pierce: w === 'pierce', mega: w === 'mega', homing: w === 'homing', hitSet: {} });
+    });
+    const now = performance.now();
+    if (now - rb.pewAt > 120) { rb.pewAt = now; Sound.play('pew'); }
+  },
+
+  collide(H, dt) {
+    const rb = H.rb, ships = Object.values(rb.ships);
+    const newRocks = [], dead = new Set();
+    // bullets vs rocks
+    rb.bullets.forEach(b => {
+      if (b.life <= 0) return;
+      for (const r of rb.rocks) {
+        if (dead.has(r) || b.hitSet[r.id]) continue;
+        if (Math.hypot(r.x - b.x, r.y - b.y) < r.r) {
+          dead.add(r); b.hitSet[r.id] = 1;
+          this.addPts(rb, b.owner, RB.ROCK[r.size].pts);
+          this.boom(rb, r.x, r.y, r.special ? '#ffd23f' : '#c9cff5', r.special ? 30 : 12);
+          Sound.play('crunch');
+          if (r.size !== 'S') {
+            const next = r.size === 'L' ? 'M' : 'S';
+            for (let k = 0; k < 2; k++) newRocks.push(this.makeRock(next, r.x, r.y, 1, false));
+          }
+          if (r.special) this.dropLoot(rb, r, b.owner);
+          if (!b.pierce) { b.life = 0; break; }
+        }
+      }
+    });
+    rb.rocks = rb.rocks.filter(r => !dead.has(r)).concat(newRocks).slice(0, RB.MAX_ROCKS + 6);
+    // bullets vs ships (knockback, never damage)
+    rb.bullets.forEach(b => {
+      if (b.life <= 0) return;
+      for (const s of ships) {
+        if (s.uid === b.owner || !s.on || s.deadT || b.hitSet[s.uid]) continue;
+        if (Math.hypot(s.x - b.x, s.y - b.y) < RB.SHIP_R + 4) {
+          b.hitSet[s.uid] = 1;
+          if (s.def !== 'armor' && s.invT <= 0) {
+            const sp = Math.hypot(b.vx, b.vy) || 1, k = b.mega ? RB.KNOCK_MEGA : RB.KNOCK;
+            s.vx += (b.vx / sp) * k; s.vy += (b.vy / sp) * k;
+            s.spinT = b.mega ? RB.SPIN_MEGA : RB.SPIN;
+            s.hitBy = b.owner; s.hitAt = rb.t; s.hits++; rb.dirty = true;
+            Sound.play('bonk');
+          }
+          this.boom(rb, b.x, b.y, b.color, 6);
+          if (!b.pierce) { b.life = 0; break; }
+        }
+      }
+    });
+    // ships vs rocks (crash)
+    const lead = this.leader(rb);
+    ships.forEach(s => {
+      if (!s.on || s.deadT || s.invT > 0) return;
+      for (const r of rb.rocks) {
+        if (Math.hypot(r.x - s.x, r.y - s.y) < r.r * 0.8 + RB.SHIP_R * 0.8) {
+          if (s.def === 'shield') { // shield eats the crash and shoves you off the rock
+            s.def = null; s.invT = 1;
+            const a = Math.atan2(s.y - r.y, s.x - r.x);
+            s.vx = Math.cos(a) * 300; s.vy = Math.sin(a) * 300;
+            this.boom(rb, s.x, s.y, '#6cf', 20); Sound.play('bonk'); rb.dirty = true;
+            break;
+          }
+          this.crash(rb, s, lead);
+          break;
+        }
+      }
+    });
+    // ships vs pickups
+    rb.pickups.forEach(p => {
+      if (p.life <= 0) return;
+      for (const s of ships) {
+        if (!s.on || s.deadT) continue;
+        if (p.claimT > 0 && s.uid !== p.owner && p.age < p.claimT) continue;
+        if (Math.hypot(p.x - s.x, p.y - s.y) < 44) {
+          const L = RB.LOOT[p.type];
+          if (L.kind === 'w') { s.weapon = p.type; s.wT = L.dur; }
+          else { s.def = p.type; s.dT = L.dur; }
+          p.life = 0; rb.dirty = true; Sound.play('chime');
+          this.boom(rb, p.x, p.y, '#ffd23f', 14);
+          break;
+        }
+      }
+      p.age += dt;
+    });
+  },
+
+  crash(rb, s, lead) {
+    this.boom(rb, s.x, s.y, s.color, 40);
+    Sound.play('boom');
+    s.deadT = RB.RESPAWN_S; s.crashes++; s.weapon = null; s.def = null; s.spinT = 0;
+    this.addPts(rb, s.uid, -RB.CRASH_PTS);
+    if (s.hitBy && s.hitBy !== s.uid && rb.t - s.hitAt <= RB.KO_WINDOW && rb.ships[s.hitBy]) {
+      this.addPts(rb, s.hitBy, s.uid === lead ? RB.KO_LEADER_PTS : RB.KO_PTS);
+      rb.kos = rb.kos || [];
+      rb.kos.push({ by: s.hitBy, victim: s.uid, t: rb.t, bounty: s.uid === lead });
+    }
+    s.hitBy = null;
+    rb.dirty = true;
+  },
+
+  dropLoot(rb, r, owner) {
+    const types = Object.keys(RB.LOOT), type = types[randInt(0, types.length - 1)];
+    const a = Math.random() * Math.PI * 2;
+    rb.pickups.push({ type, x: r.x, y: r.y, vx: Math.cos(a) * 40, vy: Math.sin(a) * 40, life: 10, age: 0, owner, claimT: 0.75 });
+  },
+
+  pushHud(H) {
+    const rb = H.rb, hud = {}, lead = this.leader(rb);
+    Object.values(rb.ships).forEach(s => {
+      hud[s.uid] = { s: rb.score[s.uid] || 0, w: s.weapon || '', wt: Math.ceil(s.wT || 0), d: s.def || '', dt: Math.ceil(s.dT || 0),
+        h: s.hits, c: s.crashes, cr: lead === s.uid ? 1 : 0 };
+    });
+    H.syncState({ hud, endsAt: Math.round(H.serverNow() + rb.timeLeft * 1000) });
+  },
+
+  endRound(H) {
+    const rb = H.rb;
+    rb.running = false;
+    H.addScores(rb.score);
+    const results = Object.values(rb.ships).map(s => ({ uid: s.uid, name: s.name, emoji: s.emoji, color: s.color, pts: rb.score[s.uid] || 0,
+      kos: (rb.kos || []).filter(k => k.by === s.uid).length, crashes: s.crashes }))
+      .sort((a, b) => b.pts - a.pts);
+    Sound.play('win');
+    H.setState({ phase: 'rb-end', roundId: rid(), results, hud: null });
+  },
+
+  hostResume(H) {
+    const s = H.state;
+    if (!H.rb) return H.toLobby();
+    if (s.phase === 'rb-intro') { H.later(() => this.go(H), 3000); return; }
+    if (s.phase === 'rb-play') { H.rb.last = 0; H.syncState({ endsAt: Math.round(H.serverNow() + H.rb.timeLeft * 1000) }); }
+  },
+
+  // ---------- TV drawing ----------
+  hostRender(H) {
+    const s = H.state;
+    if (s.phase === 'rb-end') {
+      const rows = (s.results || []).map((r, idx) => `
+        <div class="rrow ${idx === 0 ? 'first' : ''}"><div class="rp">${MEDALS[idx] || idx + 1}</div>
+        <div class="avatar" style="background:${esc(r.color)}">${esc(r.emoji)}</div><div class="rn">${esc(r.name)}</div>
+        <div class="rm" style="width:30vh">${r.kos} KO${r.kos === 1 ? '' : 's'} · ${r.crashes} crash${r.crashes === 1 ? '' : 'es'}</div>
+        <div class="rpts">+${r.pts}</div></div>`).join('');
+      const w = (s.results || [])[0];
+      return `<div class="banner">🏆 ${w ? `<span class="gold">${esc(w.emoji)} ${esc(w.name)}</span> rules the rocks!` : 'Round over!'}</div>
+        <div class="results">${rows}</div>
+        <div class="row" style="margin-top:2vh">
+          <button class="btn primary nav" data-nav="rb-again" data-autofocus data-action="startGame" data-arg="rock-bumpers">Play again</button>
+          <button class="btn nav" data-nav="rb-lobby" data-action="toLobby">Back to lobby</button></div>`;
+    }
+    return `<div class="rbwrap" id="rbslot"></div>`;
+  },
+  afterRender(H) {
+    const slot = document.getElementById('rbslot');
+    if (slot && H.rb) slot.appendChild(H.rb.cv);
+  },
+
+  draw(H) {
+    const rb = H.rb, c = rb.ctx, t = performance.now() / 1000;
+    const slot = document.getElementById('rbslot');
+    if (slot && rb.cv.parentNode !== slot) slot.appendChild(rb.cv);
+    c.fillStyle = '#05040d'; c.fillRect(0, 0, RB.W, RB.H);
+    rb.stars.forEach(st => { c.fillStyle = `rgba(255,255,255,${st.a})`; c.fillRect(st.x, st.y, 2, 2); });
+    // rocks
+    rb.rocks.forEach(r => {
+      c.save(); c.translate(r.x, r.y); c.rotate(r.rot);
+      c.beginPath();
+      r.shape.forEach((k, i) => { const a = (i / r.shape.length) * Math.PI * 2, x = Math.cos(a) * r.r * k, y = Math.sin(a) * r.r * k; i ? c.lineTo(x, y) : c.moveTo(x, y); });
+      c.closePath();
+      if (r.special) {
+        const pulse = 0.5 + 0.5 * Math.sin(t * 6);
+        c.shadowColor = '#ffd23f'; c.shadowBlur = 20 + 20 * pulse;
+        c.fillStyle = `rgba(255,210,63,${0.18 + 0.2 * pulse})`; c.fill();
+        c.strokeStyle = pulse > 0.5 ? '#ffe680' : '#5ff2ff'; c.lineWidth = 5;
+      } else { c.fillStyle = '#1a1830'; c.fill(); c.strokeStyle = '#c9cff5'; c.lineWidth = 3; }
+      c.stroke(); c.restore();
+    });
+    // pickups
+    rb.pickups.forEach(p => {
+      const L = RB.LOOT[p.type], bob = Math.sin(t * 5 + p.x) * 4, fade = p.life < 3 && Math.sin(t * 20) > 0 ? 0.35 : 1;
+      c.globalAlpha = fade;
+      c.beginPath(); c.arc(p.x, p.y + bob, 30, 0, Math.PI * 2);
+      c.fillStyle = L.kind === 'w' ? '#ffd23f33' : '#5ff2ff33'; c.fill();
+      c.strokeStyle = L.kind === 'w' ? '#ffd23f' : '#5ff2ff'; c.lineWidth = 3; c.stroke();
+      c.font = '34px "Segoe UI Emoji", "Apple Color Emoji", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText(L.icon, p.x, p.y + bob + 2);
+      c.globalAlpha = 1;
+    });
+    // bullets
+    rb.bullets.forEach(b => { c.fillStyle = b.color; c.beginPath(); c.arc(b.x, b.y, b.pierce ? 7 : 5, 0, Math.PI * 2); c.fill(); });
+    // ships
+    const lead = this.leader(rb);
+    Object.values(rb.ships).forEach(s => {
+      if (!s.on || s.deadT > 0) return;
+      const blink = s.invT > 0 && Math.sin(t * 25) > 0;
+      c.save(); c.translate(s.x, s.y);
+      if (s.def === 'shield' || s.invT > 0) { c.beginPath(); c.arc(0, 0, 36, 0, Math.PI * 2); c.strokeStyle = blink ? '#ffffff55' : '#5ff2ffcc'; c.lineWidth = 3; c.stroke(); }
+      if (s.def === 'armor') { c.beginPath(); c.arc(0, 0, 32, 0, Math.PI * 2); c.strokeStyle = '#b0b8c8'; c.lineWidth = 7; c.stroke(); }
+      c.rotate(s.a);
+      c.beginPath(); c.moveTo(30, 0); c.lineTo(-18, 18); c.lineTo(-10, 0); c.lineTo(-18, -18); c.closePath();
+      c.fillStyle = s.color; c.globalAlpha = blink ? 0.4 : 1; c.fill();
+      c.strokeStyle = '#fff'; c.lineWidth = 2.5; c.stroke();
+      c.globalAlpha = 1; c.restore();
+      c.font = 'bold 22px system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'top';
+      c.fillStyle = s.color; c.fillText((s.name || '').slice(0, 6) + (s.weapon ? ' ' + RB.LOOT[s.weapon].icon : ''), s.x, s.y + 38);
+      if (lead === s.uid) { c.font = '30px "Segoe UI Emoji", sans-serif'; c.textBaseline = 'bottom'; c.fillText('👑', s.x, s.y - 30); }
+    });
+    // particles
+    rb.parts.forEach(p => { c.globalAlpha = Math.max(0, Math.min(1, p.life * 1.5)); c.fillStyle = p.color; c.fillRect(p.x - 2, p.y - 2, 4, 4); });
+    c.globalAlpha = 1;
+    // HUD strip
+    const list = Object.values(rb.ships).filter(s => s.on).sort((a, b) => (rb.score[b.uid] || 0) - (rb.score[a.uid] || 0));
+    c.font = 'bold 28px system-ui, sans-serif'; c.textBaseline = 'middle'; c.textAlign = 'left';
+    let x = 24;
+    list.forEach(s => {
+      const label = `${(s.name || '').slice(0, 6)} ${rb.score[s.uid] || 0}`;
+      c.fillStyle = s.color; c.beginPath(); c.arc(x + 10, 34, 10, 0, Math.PI * 2); c.fill();
+      c.fillStyle = s.deadT > 0 ? '#888' : '#fff'; c.fillText(label, x + 28, 35);
+      x += 28 + c.measureText(label).width + 30;
+    });
+    const tl = Math.max(0, Math.ceil(rb.timeLeft)), mm = Math.floor(tl / 60), ss = String(tl % 60).padStart(2, '0');
+    c.textAlign = 'right'; c.fillStyle = tl <= 15 && Math.sin(t * 8) > 0 ? '#ff4d4d' : '#fff'; c.font = 'bold 40px system-ui, sans-serif';
+    c.fillText(`${mm}:${ss}`, RB.W - 24, 36);
+    // overlays
+    if (H.state.phase === 'rb-intro') {
+      c.fillStyle = '#000a'; c.fillRect(0, 0, RB.W, RB.H);
+      c.fillStyle = '#fff'; c.textAlign = 'center'; c.font = 'bold 110px system-ui, sans-serif';
+      c.fillText('ROCK BUMPERS', RB.W / 2, RB.H / 2 - 80);
+      c.font = 'bold 40px system-ui, sans-serif';
+      c.fillText('Shoot rocks · grab glowing loot · bump people into asteroids', RB.W / 2, RB.H / 2 + 30);
+      c.fillText('Get ready…', RB.W / 2, RB.H / 2 + 100);
+    }
+    if (H.state.paused) { c.fillStyle = '#0008'; c.fillRect(0, 0, RB.W, RB.H); }
+  },
+
+  // ---------- phone controller ----------
+  phoneRender(P) {
+    const s = P.state, me = P.me || {};
+    if (s.phase === 'rb-end') {
+      const idx = (s.results || []).findIndex(r => r.uid === P.uid), r = (s.results || [])[idx];
+      return P.paint('rb-end-' + s.roundId, `<div class="pcenter"><div class="huge">${idx >= 0 ? (MEDALS[idx] || '☄️') : '☄️'}</div>
+        <h1>${r ? `#${idx + 1} · +${r.pts}` : 'Round over'}</h1>
+        <div class="muted">${r ? `${r.kos} KOs · ${r.crashes} crashes` : ''}</div><div class="muted">Look at the TV!</div></div>`);
+    }
+    const color = me.color || '#ffcc33';
+    const painted = P.paint('rb-pad-' + (s.phase === 'rb-intro' ? 'i' : 'p') + s.roundId, `<div class="rbpad" id="rbpad" style="--c:${esc(color)}">
+      <div class="rbinfo" id="rbinfo"></div>
+      <div class="rbcontrols">
+        <div class="rbstick" id="rbstick"><div class="rbbase"><div class="rbknob" id="rbknob"></div></div></div>
+        <button class="rbfire" id="rbfire">FIRE</button>
+      </div></div>`);
+    if (painted) this.wirePad(P);
+    // live info (no repaint, so the joystick keeps working)
+    const info = document.getElementById('rbinfo');
+    if (info) {
+      const h = (s.hud || {})[P.uid] || {};
+      const left = s.endsAt ? Math.max(0, Math.ceil((s.endsAt - P.serverNow()) / 1000)) : 0;
+      const w = h.w ? RB.LOOT[h.w] : null, d = h.d ? RB.LOOT[h.d] : null;
+      info.innerHTML = `<span class="tag">${h.cr ? '👑 ' : ''}${h.s || 0} pts</span>
+        <span class="tag">${w ? `${w.icon} ${w.name} ${h.wt}s` : '🔫 Basic'}</span>
+        <span class="tag">${d ? `${d.icon} ${d.name}${h.d === 'armor' ? ' ' + h.dt + 's' : ''}` : '—'}</span>
+        <span class="tag">${s.phase === 'rb-intro' ? 'Get ready!' : `⏱ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`}</span>`;
+      if (P.rbLast) {
+        if ((h.h || 0) > P.rbLast.h) P.vibrate(40);
+        if ((h.c || 0) > P.rbLast.c) P.vibrate([80, 40, 80]);
+      }
+      P.rbLast = { h: h.h || 0, c: h.c || 0 };
+    }
+  },
+
+  wirePad(P) {
+    const stick = document.getElementById('rbstick'), knob = document.getElementById('rbknob'), fire = document.getElementById('rbfire');
+    const st = { x: 0, y: 0, f: 0, sent: null, pid: null };
+    const send = force => {
+      const cur = { x: Math.round(st.x * 100) / 100, y: Math.round(st.y * 100) / 100, f: st.f };
+      const last = st.sent;
+      if (!force && last && Math.abs(cur.x - last.x) < 0.05 && Math.abs(cur.y - last.y) < 0.05 && cur.f === last.f) return;
+      st.sent = cur;
+      P.rawInput(cur);
+    };
+    const R = 70;
+    const move = e => {
+      const r = stick.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      let dx = e.clientX - cx, dy = e.clientY - cy;
+      const d = Math.hypot(dx, dy);
+      if (d > R) { dx *= R / d; dy *= R / d; }
+      st.x = dx / R; st.y = dy / R;
+      knob.style.transform = `translate(${dx}px,${dy}px)`;
+    };
+    stick.addEventListener('pointerdown', e => { st.pid = e.pointerId; stick.setPointerCapture(e.pointerId); move(e); send(true); });
+    stick.addEventListener('pointermove', e => { if (e.pointerId === st.pid) move(e); });
+    const release = e => { if (e.pointerId !== st.pid) return; st.pid = null; st.x = 0; st.y = 0; knob.style.transform = ''; send(true); };
+    stick.addEventListener('pointerup', release); stick.addEventListener('pointercancel', release);
+    const fireOn = e => { e.preventDefault(); st.f = 1; fire.classList.add('on'); P.vibrate(10); send(true); };
+    const fireOff = e => { st.f = 0; fire.classList.remove('on'); send(true); };
+    fire.addEventListener('pointerdown', fireOn);
+    fire.addEventListener('pointerup', fireOff); fire.addEventListener('pointercancel', fireOff); fire.addEventListener('pointerleave', fireOff);
+    const pad = document.getElementById('rbpad');
+    pad.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+    pad.addEventListener('contextmenu', e => e.preventDefault());
+    const iv = setInterval(() => send(false), 100);
+    const tick = setInterval(() => this.phoneRender(P), 1000); // keeps the timer moving
+    P.onCleanup(() => { clearInterval(iv); clearInterval(tick); st.x = 0; st.y = 0; st.f = 0; P.rawInput({ x: 0, y: 0, f: 0 }); });
+  }
+};
+
+const GAMES = { 'quick-draw': QuickDraw, 'buzzer-blitz': BuzzerBlitz, 'who-said-it': WhoSaidIt, 'pass-bomb': PassBomb, 'rock-bumpers': RockBumpers };
+const GAME_LIST = [BuzzerBlitz, WhoSaidIt, PassBomb, RockBumpers, QuickDraw];
 
 /* =====================================================================
    LANDING
@@ -2160,7 +2720,8 @@ const Host = {
     iRef.on('value', s => {
       this.inputs = s.val() || {};
       this.gameCall('hostOnInputs');
-      if (this.state.activeGame) this.render();
+      const g = this.game();
+      if (this.state.activeGame && !(g && g.liveCanvas)) this.render();
     });
     this.listeners = [pRef, iRef];
     this.heartbeat = setInterval(() => this.touch(), 4 * 60 * 1000);
@@ -2180,6 +2741,12 @@ const Host = {
   },
   connectedPlayers() { return this.namedPlayers().filter(p => p.connected !== false); },
   setState(patch) { this.replaceState(Object.assign({}, this.state, patch)); },
+  // write state for phones without redrawing the TV (for fast-moving games)
+  syncState(patch) {
+    this.state = Object.assign({}, this.state, patch);
+    this.ref.child('state').set(JSON.parse(JSON.stringify(this.state, (k, v) => v === undefined ? null : v)));
+  },
+  stopGame() { const g = this.game(); if (g && g.hostStop) g.hostStop(this); },
   replaceState(st) {
     this.state = st;
     const clean = JSON.parse(JSON.stringify(st, (k, v) => v === undefined ? null : v));
@@ -2209,12 +2776,14 @@ const Host = {
     const g = GAMES[id];
     if (!g) return;
     if (this.connectedPlayers().length < (g.minPlayers || 1)) return toast(`${g.name} needs at least ${g.minPlayers || 1} player${(g.minPlayers || 1) > 1 ? 's' : ''}`);
+    this.stopGame();
     this.clearTimers(); this.modal = null;
     this.state = { phase: 'starting', activeGame: id, round: 0, paused: false };
     this.touch();
     g.hostStart(this);
   },
   toLobby() {
+    this.stopGame();
     this.clearTimers(); this.modal = null; this.clearInputs();
     this.replaceState({ phase: 'lobby', activeGame: '', round: 0 });
     this.touch();
@@ -2405,6 +2974,7 @@ const Phone = {
     return true;
   },
   onCleanup(f) { this.cleanups.push(f); },
+  rawInput(data) { if (this.ref && !this.gone) this.ref.child(`inputs/${uid}`).set(data); },
   submit(data) {
     return this.ref.child(`inputs/${uid}`).set(Object.assign({}, data, { roundId: (this.state && this.state.roundId) || '', at: TS() }));
   },
