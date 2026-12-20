@@ -59,10 +59,10 @@ body.tv #app{position:fixed;inset:0;padding:5vh 5vw;display:flex;flex-direction:
 .pscore{color:var(--muted);font-size:2vh}
 .empty{color:var(--muted);font-size:2.6vh;padding:2vh 0}
 .games{display:flex;gap:2vw;flex-wrap:wrap}
-.card{background:var(--panel2);border-radius:2.5vh;padding:2.5vh;width:30vh;text-align:left;display:flex;flex-direction:column;gap:1vh;border:none;cursor:pointer}
-.card .ce{font-size:6vh}
-.card .ct{font-size:3vh;font-weight:900}
-.card .cd{font-size:2vh;color:var(--muted);font-weight:500}
+.card{background:var(--panel2);border-radius:2.5vh;padding:2.2vh;width:25vh;text-align:left;display:flex;flex-direction:column;gap:1vh;border:none;cursor:pointer}
+.card .ce{font-size:5vh}
+.card .ct{font-size:2.7vh;font-weight:900}
+.card .cd{font-size:1.8vh;color:var(--muted);font-weight:500}
 .row{display:flex;gap:2vw;flex-wrap:wrap;margin-top:auto}
 .row .btn{font-size:2.4vh}
 .hints{margin-top:2vh;color:var(--muted);font-size:2.2vh;display:flex;gap:3vw}
@@ -133,8 +133,30 @@ body.tv #app{position:fixed;inset:0;padding:5vh 5vw;display:flex;flex-direction:
 .wsreveal .who .avatar{width:10vh;height:10vh;font-size:6vh}
 .wsreveal .got{font-size:3vh;color:var(--muted)}
 
+/* Pass the Bomb TV */
+.pbarena{position:relative;flex:1;min-height:0}
+.pbseat{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:.6vh;font-weight:800;font-size:2.4vh;text-align:center;width:18vh}
+.pbseat .avatar{width:9vh;height:9vh;font-size:5vh;transition:box-shadow .2s}
+.pbseat .sn{font-size:1.8vh;color:var(--muted)}
+.pbseat.out{opacity:.3;filter:grayscale(1)}
+.pbseat.off .avatar{opacity:.5}
+.pbseat.hold .avatar{box-shadow:0 0 0 .6vh var(--bad),0 0 5vh var(--bad)}
+#pbbomb{position:absolute;font-size:9vh;transform:translate(-50%,-120%);transition:left .2s ease-out,top .2s ease-out;animation:pbshake .5s infinite;z-index:3;pointer-events:none}
+#pbbomb.panic{animation-duration:.14s}
+#pbbomb.fake{animation-duration:.08s;font-size:12vh}
+@keyframes pbshake{0%,100%{rotate:-7deg}50%{rotate:7deg}}
+.pbcenter{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;display:flex;flex-direction:column;gap:1.5vh;align-items:center}
+.pbcenter .big{font-size:5vh;font-weight:900}
+.pbarrow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pbarrow line{stroke:var(--accent);stroke-width:5px;vector-effect:non-scaling-stroke;stroke-dasharray:14 10;animation:pbfade 1.2s forwards}
+@keyframes pbfade{from{opacity:1}to{opacity:0}}
+.pbboom{font-size:20vh;line-height:1;animation:pbpop .5s ease-out}
+@keyframes pbpop{from{transform:scale(.2)}to{transform:scale(1)}}
+.floatemo{position:fixed;bottom:5vh;font-size:7vh;animation:floatup 2.6s ease-out forwards;z-index:60;pointer-events:none}
+@keyframes floatup{from{transform:translateY(0);opacity:1}to{transform:translateY(-70vh);opacity:0}}
+
 /* ---------- Phone ---------- */
-body.phone{overflow:auto;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:manipulation;font-size:18px}
+body.phone{overscroll-behavior:none;overflow:auto;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:manipulation;font-size:18px}
 body.phone #app{min-height:100%;max-width:520px;margin:0 auto;padding:24px 20px calc(24px + env(safe-area-inset-bottom))}
 .phone h1{font-size:28px;margin:8px 0 4px}
 .phone .btn{width:100%;font-size:20px;min-height:60px}
@@ -180,6 +202,19 @@ body.phone #app{min-height:100%;max-width:520px;margin:0 auto;padding:24px 20px 
 .face{border:3px solid transparent;border-radius:99px;padding:4px 10px 4px 4px;display:flex;align-items:center;gap:6px;background:var(--panel2);color:#fff;font-weight:700;font-size:15px;cursor:pointer}
 .face .fa{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px}
 .face.sel{border-color:#fff;background:var(--accent);color:#231a00}
+.pbhold{position:fixed;inset:0;background:#3a0b14;display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+  padding:20px 36px calc(20px + env(safe-area-inset-bottom));touch-action:none;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+.pbhold .bomb{font-size:110px;line-height:1;animation:pbshake .4s infinite}
+.pbhold .hint{font-weight:800;color:#ffd0d6;text-align:center}
+.pbhold.locked .pbcard{opacity:.35}
+.pbrow{display:flex;gap:12px;width:100%}
+.pbcard{flex:1;border:none;border-radius:18px;background:var(--panel2);color:#fff;font-weight:800;font-size:17px;padding:12px 6px;display:flex;
+  flex-direction:column;align-items:center;gap:6px;min-height:110px;justify-content:center;cursor:pointer}
+.pbcard .ar{font-size:30px;line-height:1}
+.pbcard .fa{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px}
+.pbsent{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:48px;font-weight:900;background:#0b3a22;gap:10px}
+.emogrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}
+.emogrid button{font-size:40px;border:none;border-radius:16px;background:var(--panel2);aspect-ratio:1.4;cursor:pointer}
 </style>
 </head>
 <body>
@@ -563,7 +598,7 @@ const FIREBASE_CONFIG = {
   appId: "1:236361412854:web:11e12db36385e4c3a93cd7"
 };
 
-const VERSION = '0.3.1';
+const VERSION = '0.4';
 const STALE_MS = 24 * 60 * 60 * 1000;
 const ROOM_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 const EMOJIS = ['🦊','🐼','🐸','🐙','🦄','🐯','🐵','🐧','🦖','🐝','🐢','🦁','🐨','🦉','🐳','🍕','🌮','🍩','🚀','👾','⚡','🎸','🏀','🌈'];
@@ -634,7 +669,10 @@ const Sound = {
       go: () => this.tone(880, .4, 'square', .15),
       select: () => this.tone(720, .05, 'sine', .07),
       win: () => [523, 659, 784, 1047].forEach((f, i) => this.tone(f, .22, 'triangle', .18, i * .1)),
-      fail: () => this.tone(180, .35, 'sawtooth', .12)
+      fail: () => this.tone(180, .35, 'sawtooth', .12),
+      tick: () => this.tone(1400, .04, 'square', .06),
+      whoosh: () => { this.tone(500, .12, 'sine', .1); this.tone(900, .1, 'sine', .08, .05); },
+      boom: () => { this.tone(70, .8, 'sawtooth', .3); this.tone(45, 1, 'square', .25, .02); this.tone(110, .5, 'sawtooth', .2, .05); }
     };
     if (s[name]) s[name]();
   }
@@ -1608,8 +1646,416 @@ const WhoSaidIt = {
   }
 };
 
-const GAMES = { 'quick-draw': QuickDraw, 'buzzer-blitz': BuzzerBlitz, 'who-said-it': WhoSaidIt };
-const GAME_LIST = [BuzzerBlitz, WhoSaidIt, QuickDraw];
+/* ---------------- PASS THE BOMB ---------------- */
+// Circle order = seat-check tap order. Next in order = your LEFT, previous = your RIGHT.
+function pbTargets(ring, uid) {
+  const n = ring.length, i = ring.indexOf(uid);
+  if (i < 0 || n < 2) return { left: null, right: null, across: null };
+  return {
+    left: ring[(i + 1) % n],
+    right: ring[(i - 1 + n) % n],
+    across: n >= 4 ? ring[(i + Math.ceil(n / 2)) % n] : null
+  };
+}
+
+const PassBomb = {
+  id: 'pass-bomb', name: 'Pass the Bomb', emoji: '💣', minPlayers: 2,
+  blurb: 'Swipe the bomb left, right or across before it blows. Last one standing wins!',
+  ROUNDS: 3, LOCK_MS: 400, BOOM_MS: 3500, ROUND_END_MS: 8000, FAKE_COOLDOWN_MS: 8000,
+  POINTS: [1000, 600, 300],
+  REACTIONS: ['😂', '😱', '🔥', '👀', '🤡', '💨'],
+  fuseRange(n) { return n >= 6 ? [12000, 28000] : n >= 4 ? [8000, 20000] : [6000, 14000]; },
+
+  people(H) {
+    const m = {};
+    (H.pb.seats || []).forEach(u => { const p = H.players[u] || {}; m[u] = { name: p.name || '?', emoji: p.emoji || '🙂', color: p.color || '#888' }; });
+    return m;
+  },
+  ringOf(H, alive) { return alive.filter(u => H.players[u] && H.players[u].name && H.players[u].connected !== false); },
+
+  // --- seat check ---
+  hostStart(H) {
+    const prev = H.pbSeats || [];
+    const cps = H.connectedPlayers().map(p => p.uid);
+    H.pb = { seats: [], alive: [], out: [], seen: {}, fakeAt: {}, shakeUntil: 0, anim: null };
+    H.state.round = 0;
+    if (prev.length >= 2 && cps.every(u => prev.includes(u))) {
+      H.pb.seats = prev.filter(u => H.players[u] && H.players[u].name);
+      return this.confirmSeats(H);
+    }
+    this.startSeatCheck(H);
+  },
+  startSeatCheck(H) {
+    H.clearTimers(); H.clearInputs();
+    H.setState({ phase: 'pb-seat', roundId: rid(), order: [], seats: null, people: null });
+  },
+  seatOrder(H) {
+    const s = H.state;
+    return Object.entries(H.inputs)
+      .filter(([u, i]) => i && i.roundId === s.roundId && i.seat && typeof i.at === 'number' && H.players[u] && H.players[u].name)
+      .sort((a, b) => a[1].at - b[1].at).map(([u]) => u);
+  },
+  confirmSeats(H) {
+    H.pbSeats = H.pb.seats.slice();
+    H.setState({ phase: 'pb-seat-confirm', roundId: rid(), seats: H.pb.seats, people: this.people(H) });
+  },
+
+  // --- rounds ---
+  startRound(H) {
+    const round = (H.state.round || 0) + 1;
+    if (round > this.ROUNDS) return this.showFinal(H);
+    H.pb.alive = H.pb.seats.filter(u => H.players[u] && H.players[u].name);
+    H.pb.out = [];
+    H.state.round = round;
+    const ring = this.ringOf(H, H.pb.alive);
+    if (ring.length < 2) { toast('Need at least 2 connected players'); return H.toLobby(); }
+    this.newFuse(H, ring[randInt(0, ring.length - 1)]);
+  },
+
+  newFuse(H, holder) {
+    const ring = this.ringOf(H, H.pb.alive);
+    const [lo, hi] = this.fuseRange(ring.length);
+    const fuse = randInt(lo, hi), now = H.serverNow();
+    const fuseId = rid();
+    H.pb.explodeAt = now + fuse;
+    H.pb.panicAt = H.pb.explodeAt - Math.round(fuse * (0.25 + Math.random() * 0.3));
+    H.pb.anim = null;
+    H.setState({ phase: 'pb-play', round: H.state.round, totalRounds: this.ROUNDS, roundId: fuseId, seats: H.pb.seats, people: this.people(H),
+      alive: H.pb.alive, ring, holder, lastFrom: '', passSeq: 0, gotAt: Math.round(now), victim: '', tooLate: false });
+    H.later(() => this.boom(H, fuseId), H.pb.explodeAt - H.serverNow());
+    H.later(() => { if (H.state.roundId === fuseId) H.render(); }, H.pb.panicAt - H.serverNow());
+    this.tick(H, fuseId);
+    this.hostOnInputs(H);
+  },
+
+  tick(H, fuseId) {
+    if (H.state.phase !== 'pb-play' || H.state.roundId !== fuseId) return;
+    Sound.play('tick');
+    const panic = H.serverNow() >= H.pb.panicAt;
+    H.later(() => this.tick(H, fuseId), panic ? 200 : 650);
+  },
+
+  hostOnInputs(H) {
+    const s = H.state;
+    if (s.phase === 'pb-seat') {
+      const order = this.seatOrder(H);
+      if (order.join() !== (s.order || []).join()) {
+        H.setState({ order, people: Object.fromEntries(order.map(u => { const p = H.players[u]; return [u, { name: p.name, emoji: p.emoji || '🙂', color: p.color || '#888' }]; })) });
+      }
+      const cps = H.connectedPlayers();
+      if (cps.length >= 2 && cps.every(p => order.includes(p.uid))) { H.pb.seats = order; this.confirmSeats(H); }
+      return;
+    }
+    // reactions from players who are out (or not seated)
+    for (const [u, i] of Object.entries(H.inputs)) {
+      if (!i || !i.rseq || H.pb.seen[u] === i.rseq) continue;
+      const first = H.pb.seen[u] === undefined;
+      H.pb.seen[u] = i.rseq;
+      if (first && H.serverNow() - i.rseq > 5000) continue; // stale
+      if ((H.pb.alive || []).includes(u) && s.phase === 'pb-play') continue;
+      if (i.react && this.REACTIONS.includes(i.react)) this.floatEmoji(i.react);
+      if (i.fake && s.phase === 'pb-play' && H.serverNow() - (H.pb.fakeAt[u] || 0) > this.FAKE_COOLDOWN_MS) {
+        H.pb.fakeAt[u] = H.serverNow();
+        H.pb.shakeUntil = H.serverNow() + 1200;
+        [0, 120, 240, 360, 480].forEach(d => setTimeout(() => Sound.play('tick'), d));
+        H.render();
+        H.later(() => H.render(), 1300);
+      }
+    }
+    if (s.phase === 'pb-boom') {
+      const i = H.inputs[s.victim];
+      if (!s.tooLate && i && i.roundId === s.prevId && i.pass && i.pass.seq === s.passSeq) H.setState({ tooLate: true });
+      return;
+    }
+    if (s.phase !== 'pb-play') return;
+    // keep the circle in sync with who is connected
+    const ring = this.ringOf(H, H.pb.alive);
+    if (ring.join() !== (s.ring || []).join()) H.setState({ ring });
+    if (ring.length >= 1 && !ring.includes(s.holder)) {
+      const others = ring.length ? ring : [];
+      if (others.length) this.moveBomb(H, s.holder, others[randInt(0, others.length - 1)]);
+      return;
+    }
+    // a throw from the holder
+    const i = H.inputs[s.holder];
+    if (i && i.roundId === s.roundId && i.pass && i.pass.seq === s.passSeq) {
+      const t = pbTargets(H.state.ring, s.holder)[i.pass.dir];
+      if (t && t !== s.holder) this.moveBomb(H, s.holder, t);
+    }
+  },
+
+  moveBomb(H, from, to) {
+    const s = H.state;
+    H.pb.anim = { from, to, at: performance.now() };
+    Sound.play('whoosh');
+    H.setState({ holder: to, lastFrom: from, passSeq: (s.passSeq || 0) + 1, gotAt: Math.round(H.serverNow()) });
+  },
+
+  boom(H, fuseId) {
+    const s = H.state;
+    if (s.phase !== 'pb-play' || s.roundId !== fuseId) return;
+    const victim = s.holder;
+    H.pb.alive = H.pb.alive.filter(u => u !== victim);
+    H.pb.out.push(victim);
+    Sound.play('boom');
+    H.setState({ phase: 'pb-boom', prevId: s.roundId, roundId: rid(), victim, alive: H.pb.alive, ring: this.ringOf(H, H.pb.alive), tooLate: false });
+    H.later(() => this.afterBoom(H), this.BOOM_MS);
+  },
+
+  afterBoom(H) {
+    const ring = this.ringOf(H, H.pb.alive);
+    if (ring.length >= 2) return this.newFuse(H, ring[randInt(0, ring.length - 1)]);
+    this.endRound(H);
+  },
+
+  endRound(H) {
+    const order = H.pb.alive.slice().concat(H.pb.out.slice().reverse()); // 1st, 2nd, 3rd...
+    const pts = {};
+    const placements = order.map((u, idx) => {
+      const p = H.players[u] || {};
+      const v = this.POINTS[idx] || 100;
+      pts[u] = v;
+      return { uid: u, name: p.name || '?', emoji: p.emoji || '🙂', color: p.color || '#888', pts: v };
+    });
+    H.addScores(pts);
+    H.setState({ phase: 'pb-round-end', roundId: rid(), placements });
+    Sound.play('win');
+    H.later(() => this.startRound(H), this.ROUND_END_MS);
+  },
+
+  showFinal(H) {
+    const standings = H.namedPlayers().sort((a, b) => (b.score || 0) - (a.score || 0))
+      .map(p => ({ uid: p.uid, name: p.name, emoji: p.emoji || '🙂', color: p.color || '#888', score: p.score || 0 }));
+    H.setState({ phase: 'pb-final', roundId: rid(), standings });
+    Sound.play('win');
+  },
+
+  hostAction(H, arg) {
+    if (arg === 'seatsOk' && H.state.phase === 'pb-seat-confirm') { H.state.round = 0; return this.startRound(H); }
+    if (arg === 'seatsRedo') return this.startSeatCheck(H);
+    if (arg === 'seatsDone' && H.state.phase === 'pb-seat') {
+      const order = this.seatOrder(H);
+      if (order.length < 2) return toast('At least 2 players need to tap in');
+      H.pb.seats = order; return this.confirmSeats(H);
+    }
+    H.resume();
+  },
+  pauseOptions(H) { return ['pb-play', 'pb-boom', 'pb-round-end'].includes(H.state.phase) ? [{ label: 'Redo seats', arg: 'seatsRedo' }] : []; },
+
+  hostResume(H) {
+    const s = H.state;
+    if (!H.pb) return H.toLobby();
+    if (s.phase === 'pb-play') return this.newFuse(H, s.holder); // fresh hidden fuse
+    if (s.phase === 'pb-boom') return this.afterBoom(H);
+    if (s.phase === 'pb-round-end') return this.startRound(H);
+  },
+
+  floatEmoji(e) {
+    const d = document.createElement('div');
+    d.className = 'floatemo'; d.textContent = e;
+    d.style.left = randInt(8, 88) + 'vw';
+    document.body.appendChild(d);
+    setTimeout(() => d.remove(), 2700);
+  },
+
+  // --- TV ---
+  seatPos(idx, n) {
+    const a = Math.PI / 2 + (2 * Math.PI * idx) / n; // start at bottom, go clockwise (to the left)
+    return { x: 50 + 40 * Math.cos(a), y: 50 + 38 * Math.sin(a) };
+  },
+  circleHtml(H, seats, opts) {
+    const people = H.state.people || {}, n = seats.length;
+    return seats.map((u, idx) => {
+      const p = people[u] || {}, pos = this.seatPos(idx, n);
+      const cls = [opts.out && opts.out(u) ? 'out' : '', opts.hold === u ? 'hold' : '', opts.off && opts.off(u) ? 'off' : ''].join(' ');
+      return `<div class="pbseat ${cls}" style="left:${pos.x}%;top:${pos.y}%">
+        <div class="avatar" style="background:${esc(p.color)}">${opts.out && opts.out(u) ? '💀' : esc(p.emoji)}</div>
+        <div>${esc(p.name)}</div><div class="sn">seat ${idx + 1}</div></div>`;
+    }).join('');
+  },
+
+  hostRender(H) {
+    const s = H.state;
+    if (s.phase === 'pb-seat') {
+      const order = s.order || [], people = s.people || {};
+      const waiting = H.connectedPlayers().filter(p => !order.includes(p.uid));
+      return `<div class="bigtopic" style="justify-content:flex-start;gap:2.5vh">
+        <div class="wsprompt" style="margin:1vh">🪑 Seat check!</div>
+        <div class="qd-sub">Anyone starts by tapping their phone. Then the person on their <b>LEFT</b> taps, and so on around the circle.</div>
+        <div class="chips">${order.map((u, i) => `<span class="chip">${i + 1}. ${esc((people[u] || {}).emoji)} ${esc((people[u] || {}).name)}</span>`).join('') || '<span class="chip">Waiting for the first tap…</span>'}</div>
+        <div class="muted">${waiting.length ? 'Still waiting: ' + waiting.map(p => esc(p.emoji) + ' ' + esc(p.name)).join(', ') : ''}</div>
+        <div class="row" style="margin-top:2vh;justify-content:center">
+          <button class="btn nav" data-nav="pb-redo" data-action="gameAction" data-arg="seatsRedo">Start over</button>
+          <button class="btn primary nav" data-nav="pb-done" data-action="gameAction" data-arg="seatsDone" ${order.length < 2 ? 'disabled' : ''}>That's everyone</button>
+        </div></div>`;
+    }
+    if (s.phase === 'pb-seat-confirm') {
+      return `<div class="banner" style="text-align:center">Is this your circle? <span class="muted" style="font-size:2.6vh">(as seen from above, going to the left)</span></div>
+        <div class="pbarena">${this.circleHtml(H, s.seats || [], {})}
+          <div class="pbcenter"><div class="big">💣</div>
+            <button class="btn primary nav" data-nav="pb-ok" data-autofocus data-action="gameAction" data-arg="seatsOk">✅ Looks right. Start!</button>
+            <button class="btn nav" data-nav="pb-redo2" data-action="gameAction" data-arg="seatsRedo">🔁 Redo seats</button></div></div>`;
+    }
+    if (s.phase === 'pb-play' || s.phase === 'pb-boom') {
+      const seats = s.seats || [], alive = s.alive || [], ring = s.ring || [];
+      const playing = s.phase === 'pb-play';
+      const opts = { out: u => !alive.includes(u), hold: playing ? s.holder : '', off: u => alive.includes(u) && !ring.includes(u) };
+      let center, bomb = '', arrow = '';
+      const people = s.people || {};
+      if (playing) {
+        const hi = seats.indexOf(s.holder), pos = this.seatPos(hi, seats.length);
+        const panic = H.serverNow() >= H.pb.panicAt, fake = H.serverNow() < H.pb.shakeUntil;
+        // flight animation survives re-renders: start part-way along the arc
+        const an = H.pb.anim, el = an && an.to === s.holder ? performance.now() - an.at : 1e9;
+        let start = pos, flying = '';
+        if (el < 200 && seats.includes(an.from)) {
+          const a = this.seatPos(seats.indexOf(an.from), seats.length), f = el / 200;
+          start = { x: a.x + (pos.x - a.x) * f, y: a.y + (pos.y - a.y) * f };
+          flying = `data-fly="1" data-ms="${Math.round(200 - el)}"`;
+        }
+        bomb = `<div id="pbbomb" class="${panic ? 'panic' : ''} ${fake ? 'fake' : ''}" ${flying} data-x="${pos.x}" data-y="${pos.y}" style="left:${start.x}%;top:${start.y}%">💣</div>`;
+        if (el < 1200 && seats.includes(an.from)) {
+          const a = this.seatPos(seats.indexOf(an.from), seats.length);
+          arrow = `<svg class="pbarrow" viewBox="0 0 100 100" preserveAspectRatio="none"><line style="animation-delay:-${Math.round(el)}ms" x1="${a.x}" y1="${a.y}" x2="${pos.x}" y2="${pos.y}"/></svg>`;
+        }
+        const h = people[s.holder] || {};
+        center = `<div class="label">Round ${s.round} of ${s.totalRounds} · ${alive.length} left</div>
+          <div class="big">${esc(h.emoji)} ${esc(h.name)} has it!</div><div class="muted">Swipe it away!</div>`;
+      } else {
+        const v = people[s.victim] || {};
+        center = `<div class="pbboom">💥</div><div class="big">${esc(v.emoji)} ${esc(v.name)} is OUT!</div>
+          ${s.tooLate ? '<div class="qd-sub" style="color:var(--accent)">TOO LATE! 😱</div>' : ''}`;
+      }
+      return `<div class="pbarena">${arrow}${this.circleHtml(H, seats, opts)}${bomb}<div class="pbcenter">${center}</div></div>`;
+    }
+    if (s.phase === 'pb-round-end') {
+      const rows = (s.placements || []).map((r, idx) => `
+        <div class="rrow ${idx === 0 ? 'first' : ''}"><div class="rp">${MEDALS[idx] || idx + 1}</div>
+        <div class="avatar" style="background:${esc(r.color)}">${esc(r.emoji)}</div><div class="rn">${esc(r.name)}</div>
+        <div class="rpts">+${r.pts}</div></div>`).join('');
+      const w = (s.placements || [])[0];
+      return `<div class="banner">${w ? `🏆 <span class="gold">${esc(w.emoji)} ${esc(w.name)}</span> survived round ${s.round}!` : ''}</div><div class="results">${rows}</div>`;
+    }
+    if (s.phase === 'pb-final') {
+      const st = s.standings || [];
+      return `<div class="banner">🏆 ${st[0] ? `<span class="gold">${esc(st[0].emoji)} ${esc(st[0].name)}</span> wins Pass the Bomb!` : 'Game over!'}</div>
+        ${BuzzerBlitz.standingsHtml(st)}
+        <div class="row" style="margin-top:2vh">
+          <button class="btn primary nav" data-nav="pb-again" data-autofocus data-action="startGame" data-arg="pass-bomb">Play again</button>
+          <button class="btn nav" data-nav="pb-lobby" data-action="toLobby">Back to lobby</button></div>`;
+    }
+    return `<div class="center">Get ready…</div>`;
+  },
+
+  afterRender(H) {
+    const b = document.getElementById('pbbomb');
+    if (!b || !b.dataset.fly) return;
+    b.style.transitionDuration = b.dataset.ms + 'ms';
+    requestAnimationFrame(() => requestAnimationFrame(() => { b.style.left = b.dataset.x + '%'; b.style.top = b.dataset.y + '%'; }));
+  },
+
+  // --- phone ---
+  phoneRender(P) {
+    const s = P.state, people = s.people || {};
+    const me = P.uid;
+    if (s.phase === 'pb-seat') {
+      const idx = (s.order || []).indexOf(me);
+      if (idx >= 0) return P.paint('pbs-done-' + s.roundId + idx, `<div class="pcenter"><div class="huge">🪑</div><h1>You're seat #${idx + 1}</h1><div class="muted">Now the person on your LEFT taps</div></div>`);
+      const tapped = (P.myInput && P.myInput.roundId === s.roundId && P.myInput.seat);
+      if (tapped) return P.paint('pbs-wait-' + s.roundId, `<div class="pcenter"><div class="huge">⏳</div><h1>Got it…</h1></div>`);
+      return P.paint('pbs-' + s.roundId, `<div class="pcenter"><h1>Seat check!</h1>
+        <div class="muted">Wait until the person on your RIGHT has tapped, then tap here.</div>
+        <button class="btn primary" style="min-height:160px;font-size:32px" data-action="pbSeat">TAP 🪑</button>
+        <div class="muted">(If nobody has tapped yet, anyone can go first.)</div></div>`);
+    }
+    if (s.phase === 'pb-seat-confirm') {
+      const idx = (s.seats || []).indexOf(me);
+      return P.paint('pbc-' + s.roundId, `<div class="pcenter"><div class="huge">💣</div><h1>${idx >= 0 ? `You're seat #${idx + 1}` : 'Watch the TV'}</h1><div class="muted">Check the circle on the TV</div></div>`);
+    }
+    const alive = s.alive || [];
+    const isAlive = alive.includes(me);
+    if (s.phase === 'pb-boom' && s.victim === me) {
+      return P.paint('pb-dead-' + s.roundId, `<div class="pcenter"><div class="huge">💥</div><h1>BOOM! You're out!</h1>
+        <div class="muted">${s.tooLate ? 'TOO LATE! 😱 Your throw didn’t make it in time.' : 'Better luck next round.'}</div></div>`);
+    }
+    if ((s.phase === 'pb-play' || s.phase === 'pb-boom') && !isAlive) {
+      const why = (s.seats || []).includes(me) ? "💀 You're out!" : '👀 Watching this game';
+      if (P.paint('pb-out-' + (s.seats || []).join() + s.round, `<div class="pcenter"><h1>${why}</h1>
+          <div class="muted">Heckle the survivors:</div>
+          <div class="emogrid">${this.REACTIONS.map(e => `<button data-action="pbReact" data-arg="${e}">${e}</button>`).join('')}</div>
+          <button class="btn primary" id="pbfake" data-action="pbFake">💣 Fake tick!</button>
+          <div class="muted" style="font-size:14px">Fake tick rattles the bomb on the TV (every 8 seconds)</div></div>`)) {}
+      return;
+    }
+    if (s.phase === 'pb-play') {
+      const ring = s.ring || [];
+      if (s.holder !== me) {
+        const h = people[s.holder] || {};
+        return P.paint('pb-safe-' + s.roundId + '-' + s.passSeq, `<div class="pcenter"><div class="huge">😅</div><h1>SAFE… for now</h1>
+          <div class="muted">${esc(h.emoji)} ${esc(h.name)} has the bomb</div>
+          <div class="muted">If it comes to you, swipe it away fast!</div></div>`);
+      }
+      const t = pbTargets(ring, me), card = (dir, arrow) => {
+        const p = people[t[dir]] || {};
+        return `<button class="pbcard" data-dir="${dir}"><span class="ar">${arrow}</span>
+          <span class="fa" style="background:${esc(p.color)}">${esc(p.emoji)}</span><span>${esc(p.name)}</span></button>`;
+      };
+      const two = ring.length === 2;
+      const html = `<div class="pbhold locked" id="pbz">
+        <div class="pbrow" style="justify-content:center">${t.across ? `<div style="width:50%">${card('across', '⬆️')}</div>` : ''}</div>
+        <div style="text-align:center"><div class="bomb">💣</div><h1>THROW IT!</h1>
+          <div class="hint">${two ? 'Swipe any way or tap' : 'Swipe ← → ' + (t.across ? '↑ ' : '') + 'or tap a player'}</div></div>
+        <div class="pbrow">${two ? card('left', '💥') : card('left', '⬅️') + card('right', '➡️')}</div></div>`;
+      if (P.paint('pb-hold-' + s.roundId + '-' + s.passSeq, html)) {
+        P.vibrate([70, 40, 70]);
+        const z = document.getElementById('pbz');
+        let sent = false;
+        const unlockAt = (s.gotAt || 0) + this.LOCK_MS;
+        const unlock = setTimeout(() => z.classList.remove('locked'), Math.max(0, unlockAt - P.serverNow()));
+        P.onCleanup(() => clearTimeout(unlock));
+        const send = dir => {
+          if (sent || P.serverNow() < unlockAt - 30) return;
+          if (two) dir = 'left';
+          if (!t[dir]) return;
+          sent = true;
+          P.submit({ type: 'pass', pass: { seq: s.passSeq, dir } });
+          const p = people[t[dir]] || {};
+          z.outerHTML = `<div class="pbsent"><div>💨 SENT!</div><div style="font-size:22px">to ${esc(p.emoji)} ${esc(p.name)}</div></div>`;
+        };
+        z.querySelectorAll('.pbcard').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); send(b.dataset.dir); }));
+        let sx = 0, sy = 0, down = false;
+        z.addEventListener('pointerdown', e => { down = true; sx = e.clientX; sy = e.clientY; });
+        z.addEventListener('pointerup', e => {
+          if (!down) return; down = false;
+          const dx = e.clientX - sx, dy = e.clientY - sy;
+          if (Math.max(Math.abs(dx), Math.abs(dy)) < 40) return;
+          if (Math.abs(dx) > Math.abs(dy)) send(dx < 0 ? 'left' : 'right');
+          else if (dy < 0) send('across');
+        });
+        z.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+      }
+      return;
+    }
+    if (s.phase === 'pb-boom') {
+      const v = people[s.victim] || {};
+      return P.paint('pb-boom-' + s.roundId, `<div class="pcenter"><div class="huge">💥</div><h1>${esc(v.emoji)} ${esc(v.name)} blew up!</h1><div class="muted">You survived… for now 😅</div></div>`);
+    }
+    if (s.phase === 'pb-round-end') {
+      const idx = (s.placements || []).findIndex(r => r.uid === me), r = (s.placements || [])[idx];
+      return P.paint('pb-re-' + s.roundId, `<div class="pcenter"><div class="huge">${idx >= 0 ? (MEDALS[idx] || '💀') : '💣'}</div>
+        <h1>${r ? `#${idx + 1} · +${r.pts}` : 'Round over'}</h1><div class="muted">Next round soon…</div></div>`);
+    }
+    if (s.phase === 'pb-final') {
+      const st = s.standings || [], idx = st.findIndex(x => x.uid === me);
+      return P.paint('pb-f-' + s.roundId, `<div class="pcenter"><div class="huge">${idx >= 0 ? (MEDALS[idx] || '🎉') : '🎉'}</div>
+        <h1>${idx >= 0 ? `You're #${idx + 1}` : 'Game over'}</h1><div class="muted">${idx >= 0 ? st[idx].score + ' points' : ''}</div></div>`);
+    }
+    P.paint('pb-other-' + s.phase, `<div class="pcenter"><div class="huge">💣</div><h1>Get ready…</h1></div>`);
+  }
+};
+
+const GAMES = { 'quick-draw': QuickDraw, 'buzzer-blitz': BuzzerBlitz, 'who-said-it': WhoSaidIt, 'pass-bomb': PassBomb };
+const GAME_LIST = [BuzzerBlitz, WhoSaidIt, PassBomb, QuickDraw];
 
 /* =====================================================================
    LANDING
@@ -1844,6 +2290,7 @@ const Host = {
     }
     app.innerHTML = body + this.modalHtml();
     if (!g || this.state.phase === 'lobby') this.mountQR();
+    else if (g.afterRender) g.afterRender(this);
     Nav.refresh();
   },
 
@@ -2072,6 +2519,15 @@ const Phone = {
       join: () => this.join(),
       edit: () => this.joinForm(this.me),
       bbVote: v => { if (!(this.myInput && this.myInput.roundId === this.state.roundId)) { this.vibrate(30); this.submit({ type: 'vote', vote: Number(v) }); } },
+      pbSeat: () => { if (!(this.myInput && this.myInput.roundId === this.state.roundId)) { this.vibrate(30); this.submit({ type: 'seat', seat: true }); } },
+      pbReact: v => { this.vibrate(15); this.submit({ type: 'react', react: v, rseq: Math.round(serverNow()) }); },
+      pbFake: (v, el) => {
+        if (el.disabled) return;
+        this.vibrate(40);
+        this.submit({ type: 'fake', fake: true, rseq: Math.round(serverNow()) });
+        el.disabled = true; el.textContent = '⏳ Reloading…';
+        setTimeout(() => { el.disabled = false; el.textContent = '💣 Fake tick!'; }, 8000);
+      },
       bbWager: v => { if (!(this.myInput && this.myInput.roundId === this.state.roundId)) { this.vibrate(30); this.submit({ type: 'wager', wager: Number(v) }); } },
       rejoin: () => { location.reload(); },
       enterCode: () => { location.href = location.pathname; }
