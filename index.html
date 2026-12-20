@@ -50,7 +50,9 @@ body.tv #app{position:fixed;inset:0;padding:5vh 5vw;display:flex;flex-direction:
 .qr img,.qr canvas{width:100%!important;height:100%!important;display:block}
 .code{font-size:10vh;font-weight:900;letter-spacing:.15em;color:var(--accent);line-height:1}
 .url{font-size:2vh;color:var(--muted);word-break:break-all}
-.lobby-right{display:flex;flex-direction:column;min-height:0;gap:2vh}
+.lobby-right{display:flex;flex-direction:column;min-height:0;gap:2vh;overflow-y:auto;overflow-x:hidden;padding:2vh 2vh 3vh;scroll-behavior:smooth}
+.lobby-right>*{flex-shrink:0}
+.lobby-right .nav{scroll-margin:3vh}
 .players{display:flex;flex-wrap:wrap;gap:1.5vh;align-content:flex-start;min-height:14vh}
 .ptile{display:flex;align-items:center;gap:1vh;background:var(--panel);border-radius:2vh;padding:1vh 2vh 1vh 1vh;border:none;cursor:pointer}
 .ptile.off{opacity:.4}
@@ -58,12 +60,12 @@ body.tv #app{position:fixed;inset:0;padding:5vh 5vw;display:flex;flex-direction:
 .pname{font-weight:800;font-size:2.6vh}
 .pscore{color:var(--muted);font-size:2vh}
 .empty{color:var(--muted);font-size:2.6vh;padding:2vh 0}
-.games{display:flex;gap:2vw;flex-wrap:wrap}
-.card{background:var(--panel2);border-radius:2.5vh;padding:2.2vh;width:25vh;text-align:left;display:flex;flex-direction:column;gap:1vh;border:none;cursor:pointer}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(25vh,1fr));gap:2vh}
+.card{background:var(--panel2);border-radius:2.5vh;padding:2.2vh;width:auto;text-align:left;display:flex;flex-direction:column;gap:1vh;border:none;cursor:pointer}
 .card .ce{font-size:5vh}
 .card .ct{font-size:2.7vh;font-weight:900}
 .card .cd{font-size:1.8vh;color:var(--muted);font-weight:500}
-.row{display:flex;gap:2vw;flex-wrap:wrap;margin-top:auto}
+.row{display:flex;gap:2vw;flex-wrap:wrap;margin-top:auto;padding-top:1vh}
 .row .btn{font-size:2.4vh}
 .hints{margin-top:2vh;color:var(--muted);font-size:2.2vh;display:flex;gap:3vw}
 .kb{display:inline-flex;align-items:center;justify-content:center;width:3.2vh;height:3.2vh;border-radius:50%;font-weight:900;color:#000;margin-right:.6vh;font-size:1.8vh}
@@ -637,7 +639,7 @@ const FIREBASE_CONFIG = {
   appId: "1:236361412854:web:11e12db36385e4c3a93cd7"
 };
 
-const VERSION = '0.9';
+const VERSION = '0.9.1';
 const STALE_MS = 24 * 60 * 60 * 1000;
 const ROOM_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 const EMOJIS = ['🦊','🐼','🐸','🐙','🦄','🐯','🐵','🐧','🦖','🐝','🐢','🦁','🐨','🦉','🐳','🍕','🌮','🍩','🚀','👾','⚡','🎸','🏀','🌈'];
@@ -737,7 +739,7 @@ app.addEventListener('click', e => {
 });
 
 const Nav = {
-  on: false, focusedId: null, onBack: null, onPause: null, lastPad: 0, padPrev: {}, stickNext: 0, stickHeld: false,
+  on: false, focusedId: null, onBack: null, onPause: null, lastPad: -1e9, padPrev: {}, stickNext: 0, stickHeld: false,
   items() {
     const scope = app.querySelector('.overlay') || app;
     return [...scope.querySelectorAll('.nav')].filter(e => !e.disabled && e.offsetParent !== null);
@@ -754,6 +756,7 @@ const Nav = {
     app.querySelectorAll('.nav.focused').forEach(e => e.classList.remove('focused'));
     el.classList.add('focused');
     this.focusedId = el.dataset.nav || null;
+    try { el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) {} // keep the highlight on screen
     if (sound) Sound.play('select');
   },
   current() { return this.items().find(e => e.classList.contains('focused')); },
