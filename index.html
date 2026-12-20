@@ -563,7 +563,7 @@ const FIREBASE_CONFIG = {
   appId: "1:236361412854:web:11e12db36385e4c3a93cd7"
 };
 
-const VERSION = '0.3';
+const VERSION = '0.3.1';
 const STALE_MS = 24 * 60 * 60 * 1000;
 const ROOM_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 const EMOJIS = ['🦊','🐼','🐸','🐙','🦄','🐯','🐵','🐧','🦖','🐝','🐢','🦁','🐨','🦉','🐳','🍕','🌮','🍩','🚀','👾','⚡','🎸','🏀','🌈'];
@@ -1276,25 +1276,25 @@ const H_now = () => serverNow();
 // PG-13, cheeky and snarky. Add prompts by adding lines (keep the order of existing ones).
 const WSI_PROMPTS = [
   'My weirdest irrational fear is…',
-  'If I had to eat only one food for a whole month, it would be…',
+  'The pettiest hill I am 100% willing to die on is…',
   'The worst haircut or outfit I have ever had was…',
   'My secret useless talent is…',
   'If I won $100 today, the first thing I would buy is…',
-  'The movie I could watch 100 times and never get tired of is…',
-  'My most embarrassing moment at school or work was…',
+  'My toxic trait is believing I could fight a ___ and win.',
+  'If I got banned from Walmart forever, it would probably be for…',
   'One chore I would pay someone to do forever is…',
-  'My best vacation memory is…',
+  'A harmless crime I would commit if it were legal for one hour is…',
   'If I were a villain, my goofy superpower would be…',
   'The strangest thing in my bedroom or backpack right now is…',
   'A song I sing way too loudly when I am alone is…',
-  'My go-to midnight snack is…',
+  'If I had to wear a warning label on my forehead, it would say…',
   'The animal I am most like in real life is…',
   'Something I believed for way too long as a kid was…',
-  'If I could teleport anywhere for 10 minutes right now, I would go to…',
+  'The most ridiculous excuse I would use to leave a party early is…',
   'The fictional character I want on my team in a zombie apocalypse is…',
-  'A trend or hobby I used to be obsessed with is…',
+  'If a genie could erase one chore from existence, I would pick…',
   'My most controversial food opinion is…',
-  'The one thing I always forget to pack on a trip is…',
+  'You know not to talk to me yet when…',
   'The best excuse I have ever used to get out of something was…',
   'If I could choose what my farts smell like, they would smell like…',
   'The absolute worst place to let one rip would be…',
@@ -1307,11 +1307,11 @@ const WSI_PROMPTS = [
   'The most useless thing I own is…',
   'If my pet (real or imaginary) could talk, the first thing it would say is…',
   'If I ran the house for one day, my first new rule would be…',
-  'My worst cooking disaster was…',
+  'If I won a lifetime supply of something useless, I would want it to be…',
   'A smell I secretly love is…',
   'A terrible name for a restaurant would be…',
   'My favorite thing to do on the toilet is…',
-  'The worst gift I have ever received was…',
+  'The weirdest internet rabbit hole I have gone down is…',
   'If I could ban one word forever, it would be…',
   'The most dramatic thing I have ever cried about was…',
   'A sound that should be illegal is…'
@@ -1325,14 +1325,14 @@ const WhoSaidIt = {
   matchMs(n) { return n >= 7 ? 75000 : 50000; },
   clean(t) { return String(t || '').replace(/\s+/g, ' ').trim().slice(0, this.MAX_LEN); },
 
-  used() { try { return new Set(JSON.parse(localStorage.getItem('gn_wsi_used') || '[]')); } catch (e) { return new Set(); } },
+  used() { try { return new Set(JSON.parse(localStorage.getItem('gn_wsi_used2') || '[]')); } catch (e) { return new Set(); } },
   pickPrompt(H) {
     let used = this.used();
     let pool = WSI_PROMPTS.map((p, i) => i).filter(i => !used.has(i) && !H.wsi.avoid.has(i));
     if (!pool.length) { used = new Set(); pool = WSI_PROMPTS.map((p, i) => i).filter(i => !H.wsi.avoid.has(i)); }
     const i = pool[randInt(0, pool.length - 1)];
     used.add(i); H.wsi.avoid.add(i);
-    try { localStorage.setItem('gn_wsi_used', JSON.stringify([...used])); } catch (e) {}
+    try { localStorage.setItem('gn_wsi_used2', JSON.stringify([...used])); } catch (e) {}
     return i;
   },
 
