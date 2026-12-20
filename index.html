@@ -96,6 +96,30 @@ body.tv #app{position:fixed;inset:0;padding:5vh 5vw;display:flex;flex-direction:
 .banner{font-size:4vh;font-weight:900;margin-bottom:1vh}
 .banner .gold{color:var(--accent)}
 
+/* Buzzer Blitz TV */
+.tbar{height:1.6vh;background:#0005;border-radius:99px;overflow:hidden;margin:1.5vh 0;flex:none}
+.tbar>div{height:100%;background:var(--accent);width:100%;animation-name:shrink;animation-timing-function:linear;animation-fill-mode:forwards}
+@keyframes shrink{from{width:100%}to{width:0%}}
+.bbhead{display:flex;gap:2vw;align-items:center;justify-content:center;font-size:2.8vh;color:var(--muted);font-weight:700}
+.badge{padding:.4vh 1.6vh;border-radius:99px;font-weight:900;color:#111}
+.badge.e{background:#2ee59d}.badge.m{background:#ffcc33}.badge.h{background:#ff6b6b}.badge.f{background:var(--accent2);color:#fff}
+.bbq{font-size:5vh;font-weight:900;text-align:center;margin:2.5vh 4vw;line-height:1.2}
+.agrid{display:grid;grid-template-columns:1fr 1fr;gap:2vh;flex:1;min-height:0}
+.ans{border-radius:2vh;display:flex;align-items:center;gap:2vh;padding:2vh 3vh;font-size:3.6vh;font-weight:800;color:#fff;transition:opacity .3s}
+.ans .sh{font-size:4.4vh;flex:none}
+.ans.dim{opacity:.25}.ans.right{box-shadow:0 0 0 .7vh #fff}
+.ans .cnt{margin-left:auto;font-size:3vh;background:#0005;border-radius:99px;padding:.3vh 1.6vh;flex:none}
+.ans.hidden{background:var(--panel)!important;color:var(--muted);justify-content:center}
+.catcards{display:flex;gap:3vw;justify-content:center;flex:1;align-items:center}
+.catcard{background:var(--panel2);border-radius:3vh;padding:4vh 3vh;width:24vw;text-align:center;display:flex;flex-direction:column;gap:1.5vh}
+.catcard .e{font-size:11vh;line-height:1}.catcard .n{font-size:3.6vh;font-weight:900}.catcard .v{font-size:2.6vh;color:var(--muted)}
+.catcard.win{background:var(--accent);color:#231a00}.catcard.win .v{color:#231a00}
+.split{display:grid;grid-template-columns:1.7fr 1fr;gap:3vw;flex:1;min-height:0}
+.split .results .rrow{font-size:2.6vh;padding:1vh 1.6vh}
+.split .results .rrow .avatar{width:4.6vh;height:4.6vh;font-size:2.8vh}
+.bigtopic{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;text-align:center}
+.bigtopic .e{font-size:20vh;line-height:1}.bigtopic .n{font-size:7vh;font-weight:900}
+
 /* ---------- Phone ---------- */
 body.phone{overflow:auto;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:manipulation;font-size:18px}
 body.phone #app{min-height:100%;max-width:520px;margin:0 auto;padding:24px 20px calc(24px + env(safe-area-inset-bottom))}
@@ -121,6 +145,19 @@ body.phone #app{min-height:100%;max-width:520px;margin:0 auto;padding:24px 20px 
 .tapzone.go{background:#17b26a}
 .tapzone.done{background:var(--panel)}
 .tapzone.bad{background:#5a1a24}
+.pwrap{min-height:calc(100vh - 48px);display:flex;flex-direction:column;gap:14px}
+.pq{font-size:20px;font-weight:800;text-align:center;margin:4px 0 6px;line-height:1.3}
+.pmeta{text-align:center;color:var(--muted);font-weight:700;font-size:15px}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:1}
+.plist{display:grid;gap:12px}
+.pans{min-height:120px;border:none;border-radius:18px;color:#fff;font-size:19px;font-weight:800;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:6px;padding:10px;cursor:pointer;text-align:center;line-height:1.2}
+.pans .sh{font-size:30px}
+.pans:active{transform:scale(.97)}
+.pcat{min-height:90px;border:none;border-radius:18px;background:var(--panel2);color:#fff;font-size:20px;font-weight:800;display:flex;
+  align-items:center;gap:14px;padding:14px 18px;cursor:pointer;text-align:left}
+.pcat .e{font-size:40px}
+.pcat.sel{background:var(--accent);color:#231a00}
 </style>
 </head>
 <body>
@@ -130,6 +167,363 @@ body.phone #app{min-height:100%;max-width:520px;margin:0 auto;padding:24px 20px 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+/* ===== QUESTION BANK =====
+   Each question: [difficulty, question, CORRECT answer, wrong, wrong, wrong]
+   difficulty: 'e' easy, 'm' medium, 'h' hard. Answers are shuffled in the game.
+   To add a question, copy a line and edit it. Keep facts timeless. */
+const QBANK = {
+  cats: [
+    { id: 'ani', name: 'Animals & Nature', emoji: '🐾' },
+    { id: 'vg', name: 'Video Games', emoji: '🎮' },
+    { id: 'sci', name: 'Space & Science', emoji: '🚀' },
+    { id: 'food', name: 'Food & Candy', emoji: '🍭' },
+    { id: 'spo', name: 'Sports & Records', emoji: '🏅' },
+    { id: 'toy', name: 'Toys & Games', emoji: '🧸' },
+    { id: 'anim', name: 'Animated Movies', emoji: '🎬' },
+    { id: 'geo', name: 'Geography', emoji: '🌍' },
+    { id: 'hist', name: "History's Weird Stories", emoji: '📜' },
+    { id: 'mus', name: 'Music Through the Decades', emoji: '🎵' },
+    { id: 'tv', name: 'Movies & TV', emoji: '📺' },
+    { id: 'real', name: 'Wait, Is That Real?', emoji: '🤯' }
+  ],
+  q: {
+    ani: [
+      ['e', 'How many legs does a spider have?', '8', '6', '10', '12'],
+      ['e', 'What is a baby kangaroo called?', 'A joey', 'A cub', 'A kit', 'A calf'],
+      ['e', 'Which animal is known as the "King of the Jungle"?', 'Lion', 'Tiger', 'Gorilla', 'Elephant'],
+      ['e', 'What do bees make?', 'Honey', 'Silk', 'Syrup', 'Jam'],
+      ['e', 'What is the largest animal known to have ever lived?', 'Blue whale', 'African elephant', 'T. rex', 'Megalodon'],
+      ['e', 'What is a group of fish swimming together called?', 'A school', 'A herd', 'A pack', 'A flock'],
+      ['e', 'A tadpole grows up to become what?', 'A frog', 'A fish', 'A lizard', 'A dragonfly'],
+      ['e', 'What does a caterpillar turn into?', 'A butterfly or moth', 'A beetle', 'A bee', 'A dragonfly'],
+      ['e', 'What is the tallest animal in the world?', 'Giraffe', 'Elephant', 'Ostrich', 'Moose'],
+      ['e', 'What is the fastest land animal?', 'Cheetah', 'Lion', 'Horse', 'Pronghorn'],
+      ['m', 'How many hearts does an octopus have?', '3', '1', '2', '8'],
+      ['m', 'Which is the only mammal capable of true flight?', 'Bat', 'Flying squirrel', 'Sugar glider', 'Colugo'],
+      ['m', "What color is a polar bear's skin?", 'Black', 'White', 'Pink', 'Yellow'],
+      ['m', 'What is a group of crows called?', 'A murder', 'A gang', 'A mob', 'A choir'],
+      ['m', 'What do you call an animal that eats both plants and meat?', 'Omnivore', 'Herbivore', 'Carnivore', 'Insectivore'],
+      ['m', 'Which bird cannot fly but is the fastest runner?', 'Ostrich', 'Emu', 'Penguin', 'Kiwi'],
+      ['m', 'A shark is a type of what?', 'Fish', 'Mammal', 'Reptile', 'Amphibian'],
+      ['m', 'What is a male duck called?', 'A drake', 'A gander', 'A rooster', 'A buck'],
+      ['m', 'Which of these animals is a marsupial?', 'Koala', 'Panda', 'Sloth', 'Lemur'],
+      ['m', 'What does a sea star (starfish) NOT have?', 'A brain', 'Arms', 'A mouth', 'A stomach'],
+      ['h', "Which animal's fingerprints are so close to a human's they could confuse a crime scene?", 'Koala', 'Panda', 'Sloth', 'Raccoon'],
+      ['h', 'How many eyes does a honeybee have?', '5', '2', '4', '8'],
+      ['h', 'What is a group of flamingos called?', 'A flamboyance', 'A blush', 'A parade', 'A sunset'],
+      ['h', 'Which animal has the highest blood pressure?', 'Giraffe', 'Elephant', 'Blue whale', 'Cheetah'],
+      ['h', 'Tiny, nearly indestructible tardigrades are nicknamed what?', 'Water bears', 'Sea monkeys', 'Rock lice', 'Dust dragons']
+    ],
+    vg: [
+      ['e', 'What color is Pac-Man?', 'Yellow', 'Red', 'Blue', 'Green'],
+      ['e', 'In Minecraft, which creature hisses and then explodes?', 'Creeper', 'Zombie', 'Enderman', 'Ghast'],
+      ['e', "What is the name of Mario's brother?", 'Luigi', 'Wario', 'Toad', 'Yoshi'],
+      ['e', 'What kind of animal is Sonic?', 'Hedgehog', 'Fox', 'Porcupine', 'Armadillo'],
+      ['e', 'What does Mario eat to grow bigger?', 'A mushroom', 'A fire flower', 'A coin', 'A banana'],
+      ['e', 'Which company makes the Xbox?', 'Microsoft', 'Sony', 'Nintendo', 'Apple'],
+      ['e', 'Which company makes the PlayStation?', 'Sony', 'Microsoft', 'Nintendo', 'Sega'],
+      ['e', 'In Tetris, what do you clear by filling them completely?', 'Rows', 'Circles', 'Columns only', 'Squares'],
+      ['e', 'Which princess does Mario often rescue?', 'Peach', 'Daisy', 'Zelda', 'Rosalina'],
+      ['e', 'Which item makes Mario flash and become invincible for a short time?', 'Super Star', 'Fire Flower', '1-Up Mushroom', 'Feather'],
+      ['m', 'In Minecraft, what is the weakest pickaxe that can mine diamonds?', 'Iron pickaxe', 'Wooden pickaxe', 'Stone pickaxe', 'Gold pickaxe'],
+      ['m', 'In Minecraft, what block makes the frame of a Nether portal?', 'Obsidian', 'Diamond', 'Gold', 'Cobblestone'],
+      ['m', 'What is the name of the hero in The Legend of Zelda games?', 'Link', 'Zelda', 'Ganon', 'Epona'],
+      ['m', 'In Animal Crossing, which character sells you your house?', 'Tom Nook', 'Isabelle', 'K.K. Slider', 'Blathers'],
+      ['m', 'What type of Pokémon is Pikachu?', 'Electric', 'Fire', 'Normal', 'Psychic'],
+      ['m', 'Bulbasaur is mainly which type of Pokémon?', 'Grass', 'Fire', 'Water', 'Electric'],
+      ['m', 'What color is Kirby?', 'Pink', 'Yellow', 'Blue', 'White'],
+      ['m', 'In Fortnite, what vehicle drops players onto the island?', 'The Battle Bus', 'The Party Bus', 'The Storm Van', 'The Sky Train'],
+      ['m', 'What kind of animal is Donkey Kong?', 'Gorilla', 'Donkey', 'Chimpanzee', 'Orangutan'],
+      ['m', 'In Minecraft, what happens if you stare directly at an Enderman?', 'It attacks you', 'It explodes', 'It gives you a gift', 'It falls asleep'],
+      ['h', 'In what year did the original Super Mario Bros. come out?', '1985', '1981', '1990', '1995'],
+      ['h', 'What was Mario called in the 1981 arcade game Donkey Kong?', 'Jumpman', 'Mr. Video', 'Plumber Pete', 'Red Cap'],
+      ['h', 'How many squares make up each Tetris piece?', '4', '3', '5', '6'],
+      ['h', "Pac-Man's ghosts are Blinky, Pinky, Inky and who?", 'Clyde', 'Spunky', 'Funky', 'Winky'],
+      ['h', 'In which country was Tetris invented?', 'Soviet Union (Russia)', 'Japan', 'United States', 'Germany']
+    ],
+    sci: [
+      ['e', 'Which planet is known as the Red Planet?', 'Mars', 'Venus', 'Jupiter', 'Saturn'],
+      ['e', 'What is the closest star to Earth?', 'The Sun', 'Proxima Centauri', 'Polaris', 'Sirius'],
+      ['e', 'What gas do plants take in from the air to make food?', 'Carbon dioxide', 'Oxygen', 'Nitrogen', 'Helium'],
+      ['e', 'What is the largest planet in our solar system?', 'Jupiter', 'Saturn', 'Neptune', 'Earth'],
+      ['e', 'Water freezes at how many degrees Celsius?', '0', '32', '100', '-10'],
+      ['e', 'Which planet is famous for its big, bright rings?', 'Saturn', 'Mars', 'Mercury', 'Venus'],
+      ['e', 'What force pulls things toward the ground?', 'Gravity', 'Magnetism', 'Friction', 'Wind'],
+      ['e', 'How many planets are in our solar system?', '8', '7', '9', '10'],
+      ['e', 'What is the chemical formula for water?', 'H₂O', 'CO₂', 'O₂', 'NaCl'],
+      ['e', 'Who was the first person to walk on the Moon?', 'Neil Armstrong', 'Buzz Aldrin', 'Yuri Gagarin', 'John Glenn'],
+      ['m', 'What is the hottest planet in our solar system?', 'Venus', 'Mercury', 'Mars', 'Jupiter'],
+      ['m', 'What is the hardest natural substance?', 'Diamond', 'Gold', 'Iron', 'Quartz'],
+      ['m', 'About how long does sunlight take to reach Earth?', 'About 8 minutes', 'About 8 seconds', 'About 8 hours', 'About 8 days'],
+      ['m', 'What is the center of an atom called?', 'The nucleus', 'The electron', 'The orbit', 'The molecule'],
+      ['m', 'Which planet spins on its side?', 'Uranus', 'Neptune', 'Saturn', 'Mars'],
+      ['m', 'At sea level, water boils at how many degrees Fahrenheit?', '212', '100', '180', '250'],
+      ['m', 'Laika, the first animal to orbit Earth, was what kind of animal?', 'A dog', 'A monkey', 'A cat', 'A mouse'],
+      ['m', 'How many bones are in the adult human body?', '206', '186', '212', '300'],
+      ['m', 'What is the largest organ of the human body?', 'Skin', 'Liver', 'Heart', 'Brain'],
+      ['m', 'Which planet has the shortest year?', 'Mercury', 'Venus', 'Mars', 'Earth'],
+      ['h', "What is the most common gas in Earth's air?", 'Nitrogen', 'Oxygen', 'Carbon dioxide', 'Argon'],
+      ['h', 'What was the name of the first artificial satellite?', 'Sputnik 1', 'Explorer 1', 'Vostok 1', 'Apollo 1'],
+      ['h', 'About how old is the universe?', '13.8 billion years', '4.5 billion years', '100 million years', '1 trillion years'],
+      ['h', 'Which element has the chemical symbol "Au"?', 'Gold', 'Silver', 'Aluminum', 'Argon'],
+      ['h', 'On which planet is a day longer than its year?', 'Venus', 'Mercury', 'Mars', 'Neptune']
+    ],
+    food: [
+      ['e', 'Which fruit is the main ingredient in guacamole?', 'Avocado', 'Pear', 'Kiwi', 'Mango'],
+      ['e', 'French fries are made from what?', 'Potatoes', 'Corn', 'Rice', 'Carrots'],
+      ['e', 'What color is the inside of most kiwi fruits?', 'Green', 'Orange', 'Purple', 'Red'],
+      ['e', 'What is sushi often wrapped in?', 'Seaweed', 'Lettuce', 'Paper', 'Tortilla'],
+      ['e', 'Which country is pizza originally from?', 'Italy', 'France', 'Greece', 'United States'],
+      ['e', 'Popcorn is made from which grain?', 'Corn', 'Rice', 'Wheat', 'Oats'],
+      ['e', 'Chocolate is made from the seeds of which plant?', 'Cacao', 'Coffee', 'Vanilla', 'Carob'],
+      ['e', 'Which fruit has its seeds on the outside?', 'Strawberry', 'Blueberry', 'Cherry', 'Grape'],
+      ['e', 'Tofu is made from what?', 'Soybeans', 'Rice', 'Eggs', 'Milk'],
+      ['e', 'Brunch is a mix of which two meals?', 'Breakfast and lunch', 'Lunch and dinner', 'Breakfast and dinner', 'Lunch and snack'],
+      ['m', 'Which candy uses the slogan "Taste the rainbow"?', 'Skittles', "M&M's", 'Starburst', 'Jolly Rancher'],
+      ['m', 'What is the main ingredient in hummus?', 'Chickpeas', 'Lentils', 'Peas', 'Black beans'],
+      ['m', 'Which spice is the most expensive by weight?', 'Saffron', 'Vanilla', 'Cinnamon', 'Cardamom'],
+      ['m', 'Which pasta is shaped like little bow ties?', 'Farfalle', 'Penne', 'Fusilli', 'Rigatoni'],
+      ['m', 'Pepperoni is a type of what?', 'Salami', 'Cheese', 'Pepper', 'Bread'],
+      ['m', 'What kind of food is Brie?', 'Cheese', 'Bread', 'Sausage', 'Soup'],
+      ['m', 'Pickles are usually made from which vegetable?', 'Cucumber', 'Zucchini', 'Green bean', 'Pepper'],
+      ['m', 'What is the Japanese dish of sliced raw fish served without rice?', 'Sashimi', 'Sushi', 'Tempura', 'Ramen'],
+      ['m', 'What flavor is the filling in a classic Oreo?', 'Vanilla', 'Chocolate', 'Peanut butter', 'Mint'],
+      ['m', 'Granny Smith and Honeycrisp are types of what?', 'Apple', 'Pear', 'Plum', 'Grape'],
+      ['h', 'The Snickers candy bar was named after what?', "The family's horse", 'A laugh', "The inventor's dog", 'A street'],
+      ['h', 'Marshmallows were first made from the root of which plant?', 'Mallow', 'Sugarcane', 'Corn', 'Coconut palm'],
+      ['h', "The croissant's ancestor, the kipferl, comes from which country?", 'Austria', 'France', 'Belgium', 'Switzerland'],
+      ['h', 'Marzipan is made mostly from which nut?', 'Almond', 'Cashew', 'Hazelnut', 'Walnut'],
+      ['h', 'The "wasabi" served in most restaurants outside Japan is usually made from what?', 'Horseradish', 'Green peppers', 'Seaweed', 'Avocado']
+    ],
+    spo: [
+      ['e', 'How many players does a soccer team have on the field?', '11', '9', '10', '12'],
+      ['e', 'In which sport do you score a touchdown?', 'American football', 'Basketball', 'Soccer', 'Baseball'],
+      ['e', 'How many points is a free throw worth in basketball?', '1', '2', '3', '5'],
+      ['e', 'Which sport is played at Wimbledon?', 'Tennis', 'Golf', 'Cricket', 'Badminton'],
+      ['e', 'How many rings are on the Olympic flag?', '5', '4', '6', '7'],
+      ['e', 'In bowling, what is it called when you knock down every pin with your first ball?', 'A strike', 'A spare', 'A split', 'A gutter'],
+      ['e', 'Which sport uses a puck?', 'Ice hockey', 'Lacrosse', 'Polo', 'Volleyball'],
+      ['e', 'In baseball, how many strikes make an out?', '3', '2', '4', '5'],
+      ['e', 'In tennis, what word means a score of zero?', 'Love', 'Nil', 'Zip', 'Duck'],
+      ['e', 'What color is the center of an archery target?', 'Gold (yellow)', 'Red', 'Blue', 'Black'],
+      ['m', 'In golf, what is one stroke under par called?', 'Birdie', 'Eagle', 'Bogey', 'Albatross'],
+      ['m', 'About how long is a marathon?', '26.2 miles', '13.1 miles', '20 miles', '30 miles'],
+      ['m', 'How many holes are on a standard golf course?', '18', '9', '12', '21'],
+      ['m', 'The Tour de France is a race in which sport?', 'Cycling', 'Running', 'Car racing', 'Horse racing'],
+      ['m', 'How many players does a basketball team have on the court?', '5', '4', '6', '7'],
+      ['m', 'The Stanley Cup is the trophy for which sport?', 'Ice hockey', 'American football', 'Baseball', 'Basketball'],
+      ['m', 'Which sport is played with a shuttlecock?', 'Badminton', 'Tennis', 'Squash', 'Table tennis'],
+      ['m', 'How many minutes is a regular soccer match, not counting extra time?', '90', '60', '80', '100'],
+      ['m', 'Which sport is nicknamed "the beautiful game"?', 'Soccer', 'Basketball', 'Baseball', 'Tennis'],
+      ['m', 'The ancient Olympic Games began in which country?', 'Greece', 'Italy', 'Egypt', 'China'],
+      ['h', 'Who invented basketball?', 'James Naismith', 'Michael Jordan', 'Abner Doubleday', 'Walter Camp'],
+      ['h', 'What is a perfect score in ten-pin bowling?', '300', '200', '250', '500'],
+      ['h', 'How many players does a rugby union team have on the field?', '15', '11', '13', '12'],
+      ['h', 'What is the highest standard break in snooker?', '147', '100', '155', '180'],
+      ['m', 'Which boxer called himself "The Greatest"?', 'Muhammad Ali', 'Mike Tyson', 'Joe Frazier', 'George Foreman'],
+      ['h', 'In which sport would you do a "Fosbury Flop"?', 'High jump', 'Pole vault', 'Diving', 'Gymnastics']
+    ],
+    toy: [
+      ['e', 'How many sides does a standard die have?', '6', '4', '8', '12'],
+      ['e', 'In chess, which piece moves only diagonally?', 'Bishop', 'Rook', 'Knight', 'King'],
+      ['e', 'Which spring toy can "walk" down stairs?', 'Slinky', 'Yo-yo', 'Hula hoop', 'Frisbee'],
+      ['e', 'In Monopoly, how much do you collect for passing GO?', '$200', '$100', '$500', '$50'],
+      ['e', 'Which colorful cube puzzle has six faces to solve?', "Rubik's Cube", 'Tetris Cube', 'Magic Box', 'Puzzle Square'],
+      ['e', 'What do you say in Uno when you have one card left?', 'Uno!', 'Bingo!', 'Last!', 'Done!'],
+      ['e', 'In checkers, what happens when your piece reaches the far side?', 'It becomes a king', 'It is removed', 'It goes back to start', 'You win'],
+      ['e', 'Which toy company from Denmark makes famous building bricks?', 'LEGO', 'Mega Bloks', "K'NEX", 'Lincoln Logs'],
+      ['e', 'In tic-tac-toe, how many in a row do you need to win?', '3', '2', '4', '5'],
+      ['e', "Which game has you sink your opponent's ships on a grid?", 'Battleship', 'Stratego', 'Risk', 'Clue'],
+      ['m', 'How many squares are on a chessboard?', '64', '32', '81', '100'],
+      ['m', 'Which of these is a suspect in the board game Clue?', 'Colonel Mustard', 'General Scarlet', 'Captain Blue', 'Lady Lemon'],
+      ['m', 'How many pieces does each player start with in chess?', '16', '12', '8', '20'],
+      ['m', 'How many points is the letter Q worth in Scrabble?', '10', '8', '5', '12'],
+      ['m', 'Which is the most expensive property in classic US Monopoly?', 'Boardwalk', 'Park Place', 'Illinois Avenue', 'Marvin Gardens'],
+      ['m', 'How many cards are in a standard deck, without jokers?', '52', '48', '54', '56'],
+      ['m', 'What are Jenga blocks made of?', 'Wood', 'Plastic', 'Foam', 'Metal'],
+      ['m', 'Which chess piece can jump over other pieces?', 'Knight', 'Bishop', 'Queen', 'Rook'],
+      ['m', 'How many cards does each player start with in Uno?', '7', '5', '8', '10'],
+      ['m', "What's it called when a king is attacked in chess and can't escape?", 'Checkmate', 'Stalemate', 'Check', 'Castling'],
+      ['h', 'Play-Doh was first sold as what?', 'Wallpaper cleaner', 'Toothpaste', 'Glue', 'Bread dough'],
+      ['h', "In what year was the Rubik's Cube invented?", '1974', '1964', '1984', '1994'],
+      ['h', 'What was the original name of the Monopoly mascot with the mustache and top hat?', 'Rich Uncle Pennybags', 'Mr. Moneybags', 'Uncle Sam', 'Sir Cashley'],
+      ['h', 'Which chess move lets you move two of your pieces at once?', 'Castling', 'En passant', 'Promotion', 'Fork'],
+      ['h', 'How many tiles are in a standard English Scrabble set?', '100', '98', '104', '120']
+    ],
+    anim: [
+      ['e', 'In Finding Nemo, what kind of fish is Nemo?', 'Clownfish', 'Angelfish', 'Goldfish', 'Pufferfish'],
+      ['e', 'What is the name of the snowman in Frozen?', 'Olaf', 'Sven', 'Kristoff', 'Hans'],
+      ['e', 'In Toy Story, what is the cowboy doll called?', 'Woody', 'Buzz', 'Jessie', 'Bullseye'],
+      ['e', "In The Lion King, what is Simba's father's name?", 'Mufasa', 'Scar', 'Rafiki', 'Timon'],
+      ['e', 'What kind of animal is Dumbo?', 'Elephant', 'Mouse', 'Bear', 'Horse'],
+      ['e', 'What kind of creature is Shrek?', 'Ogre', 'Troll', 'Giant', 'Goblin'],
+      ['e', 'In Moana, what is the name of the demigod?', 'Maui', 'Tamatoa', 'Hei Hei', 'Pua'],
+      ['e', 'In Up, what lifts the house into the sky?', 'Balloons', 'Rockets', 'Kites', 'A storm'],
+      ['e', 'In Monsters, Inc., what color is Sulley?', 'Blue with purple spots', 'Green', 'Red', 'Orange'],
+      ['e', 'In Cars, what is the red race car called?', 'Lightning McQueen', 'Mater', 'Doc Hudson', 'Chick Hicks'],
+      ['m', 'In Ratatouille, what does Remy the rat want to be?', 'A chef', 'A singer', 'A painter', 'A detective'],
+      ['m', 'What is the toy dinosaur called in Toy Story?', 'Rex', 'Dino', 'Spike', 'Chomper'],
+      ['m', 'In Coco, what instrument does Miguel play?', 'Guitar', 'Trumpet', 'Violin', 'Drums'],
+      ['m', 'In Zootopia, what kind of animal is Judy Hopps?', 'Rabbit', 'Fox', 'Sloth', 'Sheep'],
+      ['m', 'In The Incredibles, what is the baby called?', 'Jack-Jack', 'Dash', 'Edna', 'Frozone'],
+      ['m', "In Encanto, what is the family's last name?", 'Madrigal', 'Rivera', 'Alvarez', 'Ramirez'],
+      ['m', 'Which Disney princess has a pet tiger named Rajah?', 'Jasmine', 'Mulan', 'Pocahontas', 'Ariel'],
+      ['m', 'In Inside Out, which emotion is blue?', 'Sadness', 'Fear', 'Disgust', 'Anger'],
+      ['m', 'In Tangled, what is the chameleon called?', 'Pascal', 'Maximus', 'Flynn', 'Kuzco'],
+      ['m', 'What was the first full-length Pixar movie?', 'Toy Story', "A Bug's Life", 'Finding Nemo', 'Monsters, Inc.'],
+      ['h', "What was Disney's first full-length animated movie, from 1937?", 'Snow White and the Seven Dwarfs', 'Pinocchio', 'Fantasia', 'Bambi'],
+      ['h', 'In WALL-E, what is the name of the sleek white robot WALL-E falls for?', 'EVE', 'AUTO', 'MO', 'ROSE'],
+      ['h', 'In Spirited Away, what is the main girl called?', 'Chihiro', 'Kiki', 'Satsuki', 'Sophie'],
+      ['m', 'In Toy Story, the little green aliens worship what?', 'The Claw', 'The Rocket', 'The Button', 'The Light'],
+      ['h', 'In Finding Nemo, which city is in the address Dory remembers?', 'Sydney', 'Perth', 'Melbourne', 'Brisbane'],
+      ['h', "In Toy Story, what is the name of Andy's toy-wrecking neighbor?", 'Sid', 'Al', 'Lenny', 'Stinky Pete']
+    ],
+    geo: [
+      ['e', 'What is the largest ocean on Earth?', 'Pacific', 'Atlantic', 'Indian', 'Arctic'],
+      ['e', 'Egypt is on which continent?', 'Africa', 'Asia', 'Europe', 'South America'],
+      ['e', 'What is the capital of France?', 'Paris', 'Lyon', 'Marseille', 'Nice'],
+      ['e', 'Which country is shaped like a boot?', 'Italy', 'Spain', 'Greece', 'Chile'],
+      ['e', 'How many continents are there?', '7', '5', '6', '8'],
+      ['e', 'What is the capital of the United States?', 'Washington, D.C.', 'New York City', 'Philadelphia', 'Chicago'],
+      ['e', 'Which country has a maple leaf on its flag?', 'Canada', 'United States', 'Sweden', 'Switzerland'],
+      ['e', 'What is the largest country by area?', 'Russia', 'Canada', 'China', 'United States'],
+      ['e', 'The Great Barrier Reef is off the coast of which country?', 'Australia', 'Brazil', 'Mexico', 'South Africa'],
+      ['e', 'Which US state is a group of islands in the Pacific Ocean?', 'Hawaii', 'Alaska', 'California', 'Florida'],
+      ['m', 'What is the capital of Australia?', 'Canberra', 'Sydney', 'Melbourne', 'Perth'],
+      ['m', 'What is the smallest country in the world?', 'Vatican City', 'Monaco', 'San Marino', 'Liechtenstein'],
+      ['m', 'Mount Everest sits on the border of Nepal and which country?', 'China', 'India', 'Bhutan', 'Pakistan'],
+      ['m', 'What is the largest hot desert in the world?', 'Sahara', 'Gobi', 'Kalahari', 'Mojave'],
+      ['m', 'Which US state is the largest by area?', 'Alaska', 'Texas', 'California', 'Montana'],
+      ['m', 'What is the capital of Canada?', 'Ottawa', 'Toronto', 'Vancouver', 'Montreal'],
+      ['m', 'Which river flows through London?', 'Thames', 'Seine', 'Danube', 'Rhine'],
+      ['m', 'The city of Istanbul is in Europe and which other continent?', 'Asia', 'Africa', 'Australia', 'South America'],
+      ['m', 'What is the tallest mountain in Africa?', 'Kilimanjaro', 'Mount Kenya', 'Mount Atlas', 'Table Mountain'],
+      ['m', 'In which country is Machu Picchu?', 'Peru', 'Mexico', 'Chile', 'Bolivia'],
+      ['h', 'What is the capital of New Zealand?', 'Wellington', 'Auckland', 'Christchurch', 'Queenstown'],
+      ['h', 'Which country has the most lakes?', 'Canada', 'Finland', 'Russia', 'United States'],
+      ['h', 'Which is the only US state with a one-syllable name?', 'Maine', 'Utah', 'Iowa', 'Ohio'],
+      ['h', 'Which African country used to be called Abyssinia?', 'Ethiopia', 'Eritrea', 'Somalia', 'Sudan'],
+      ['h', 'Lake Baikal, the deepest lake in the world, is in which country?', 'Russia', 'Mongolia', 'Kazakhstan', 'China']
+    ],
+    hist: [
+      ['e', 'Who was the first President of the United States?', 'George Washington', 'Abraham Lincoln', 'Thomas Jefferson', 'John Adams'],
+      ['e', 'Which ship sank in 1912 after hitting an iceberg?', 'Titanic', 'Lusitania', 'Mayflower', 'Santa Maria'],
+      ['e', 'Ancient Egyptians built giant tombs called what?', 'Pyramids', 'Castles', 'Igloos', 'Skyscrapers'],
+      ['e', 'The Wright brothers are famous for the first powered flight of what?', 'An airplane', 'A hot-air balloon', 'A helicopter', 'A rocket'],
+      ['e', 'Which ancient people built the Colosseum?', 'The Romans', 'The Greeks', 'The Egyptians', 'The Vikings'],
+      ['e', 'What did knights wear to protect themselves in battle?', 'Armor', 'Capes', 'Robes', 'Togas'],
+      ['e', 'The Vikings came from which part of the world?', 'Scandinavia', 'Spain', 'Egypt', 'China'],
+      ['e', 'In what year did Columbus first sail to the Americas?', '1492', '1776', '1620', '1066'],
+      ['e', 'Which famous wall stretches across northern China?', 'The Great Wall', "Hadrian's Wall", 'The Berlin Wall', 'The Western Wall'],
+      ['e', 'What were Egyptian mummies wrapped in?', 'Linen cloth', 'Paper', 'Leather', 'Plastic'],
+      ['m', 'Who was the main author of the Declaration of Independence?', 'Thomas Jefferson', 'Benjamin Franklin', 'George Washington', 'Abraham Lincoln'],
+      ['m', 'Napoleon Bonaparte was emperor of which country?', 'France', 'Italy', 'Spain', 'Austria'],
+      ['m', "Whose face has been on the US penny since 1909?", 'Abraham Lincoln', 'George Washington', 'Thomas Jefferson', 'Benjamin Franklin'],
+      ['m', 'The "Great Emu War" of 1932, which the emus won, happened in which country?', 'Australia', 'New Zealand', 'South Africa', 'Argentina'],
+      ['m', 'Which Egyptian queen lived closer in time to the Moon landing than to the building of the Great Pyramid?', 'Cleopatra', 'Nefertiti', 'Hatshepsut', 'Nefertari'],
+      ['m', 'In what year did people first land on the Moon?', '1969', '1959', '1972', '1965'],
+      ['m', 'Which country gave the Statue of Liberty to the United States?', 'France', 'England', 'Spain', 'Netherlands'],
+      ['m', "Paul Revere's famous midnight ride warned that who was coming?", 'The British', 'The French', 'The Spanish', 'Pirates'],
+      ['m', 'Which of the Seven Wonders of the Ancient World is still standing?', 'Great Pyramid of Giza', 'Colossus of Rhodes', 'Hanging Gardens of Babylon', 'Lighthouse of Alexandria'],
+      ['m', 'Who is credited with patenting the telephone?', 'Alexander Graham Bell', 'Thomas Edison', 'Nikola Tesla', 'Samuel Morse'],
+      ['h', "How long did the Hundred Years' War actually last?", '116 years', '100 years', '99 years', '150 years'],
+      ['h', 'The Roman emperor Caligula supposedly planned to make which animal a government official?', 'His horse', 'His dog', 'His cat', 'His monkey'],
+      ['h', 'The shortest war in history, between Britain and Zanzibar, lasted about how long?', 'Under an hour', 'About 3 days', 'About a week', 'About 6 hours'],
+      ['h', 'What was New York City called before it was New York?', 'New Amsterdam', 'New Holland', 'New Jersey', 'Fort Orange'],
+      ['m', 'Which ancient city was buried by the volcano Mount Vesuvius in 79 AD?', 'Pompeii', 'Rome', 'Athens', 'Carthage'],
+      ['h', 'Which Ancient Wonder was a giant bronze statue of the sun god?', 'Colossus of Rhodes', 'Statue of Zeus', 'Lighthouse of Alexandria', 'Mausoleum at Halicarnassus']
+    ],
+    mus: [
+      ['e', 'How many strings does a standard guitar have?', '6', '4', '5', '8'],
+      ['e', 'Which instrument usually has 88 keys?', 'Piano', 'Organ', 'Accordion', 'Harp'],
+      ['e', 'Which band sang "Yellow Submarine"?', 'The Beatles', 'The Rolling Stones', 'Queen', 'ABBA'],
+      ['e', "What are Taylor Swift's fans called?", 'Swifties', 'Taylors', 'Swifters', 'Tay-Tays'],
+      ['e', 'Which singer is known as the "King of Pop"?', 'Michael Jackson', 'Elvis Presley', 'Prince', 'Justin Bieber'],
+      ['e', 'Which singer is known as the "King of Rock and Roll"?', 'Elvis Presley', 'Michael Jackson', 'Chuck Berry', 'Elton John'],
+      ['e', 'Which group sang "Dancing Queen"?', 'ABBA', 'Bee Gees', 'Queen', 'Spice Girls'],
+      ['e', 'Which of these is a brass instrument?', 'Trumpet', 'Violin', 'Flute', 'Drum'],
+      ['e', 'Which song from Frozen became a huge hit?', 'Let It Go', 'How Far I\'ll Go', 'Colors of the Wind', 'Part of Your World'],
+      ['e', 'The group BTS is from which country?', 'South Korea', 'Japan', 'China', 'United States'],
+      ['m', 'In music, what does "forte" mean?', 'Loud', 'Soft', 'Fast', 'Slow'],
+      ['m', 'What do you call a group of four musicians?', 'A quartet', 'A trio', 'A quintet', 'A duet'],
+      ['m', 'What is the highest common female singing voice?', 'Soprano', 'Alto', 'Tenor', 'Bass'],
+      ['m', 'Freddie Mercury was the lead singer of which band?', 'Queen', 'The Who', 'Kiss', 'Aerosmith'],
+      ['m', 'Who sang "Uptown Funk" with Mark Ronson?', 'Bruno Mars', 'Pharrell Williams', 'Justin Timberlake', 'Ed Sheeran'],
+      ['m', 'Which singer names albums after math symbols like +, × and ÷?', 'Ed Sheeran', 'Adele', 'Shawn Mendes', 'Harry Styles'],
+      ['m', 'Which instrument did Louis Armstrong famously play?', 'Trumpet', 'Saxophone', 'Piano', 'Clarinet'],
+      ['m', 'Who sang the 2019 hit "Bad Guy"?', 'Billie Eilish', 'Olivia Rodrigo', 'Dua Lipa', 'Ariana Grande'],
+      ['m', 'Which famous composer kept writing music after going deaf?', 'Beethoven', 'Mozart', 'Bach', 'Chopin'],
+      ['m', 'Who released the 2021 hit "drivers license"?', 'Olivia Rodrigo', 'Billie Eilish', 'Sabrina Carpenter', 'Selena Gomez'],
+      ['h', 'Which music TV channel launched in 1981 with "Video Killed the Radio Star"?', 'MTV', 'VH1', 'BET', 'CMT'],
+      ['h', 'How many symphonies did Beethoven finish?', '9', '5', '7', '12'],
+      ['h', "What was Elvis Presley's Memphis home called?", 'Graceland', 'Neverland', 'Paisley Park', 'Rock Haven'],
+      ['h', "Adele's albums (19, 21, 25, 30) are named after what?", 'Her age while making them', 'Her house number', 'Track counts', 'Lucky numbers'],
+      ['h', 'The saxophone is made of brass, but which instrument family is it in?', 'Woodwind', 'Brass', 'Percussion', 'Strings']
+    ],
+    tv: [
+      ['e', 'What is the wizard school in Harry Potter called?', 'Hogwarts', 'Beauxbatons', 'Durmstrang', 'Ilvermorny'],
+      ['e', 'What does E.T. want most?', 'To go home', 'To be famous', 'To find treasure', 'To learn to fly'],
+      ['e', 'In Star Wars, what color is Yoda?', 'Green', 'Blue', 'Brown', 'Gray'],
+      ['e', "What is the name of SpongeBob's starfish best friend?", 'Patrick', 'Squidward', 'Sandy', 'Gary'],
+      ['e', 'Which superhero is called the "Dark Knight"?', 'Batman', 'Superman', 'Spider-Man', 'Iron Man'],
+      ['e', "In the 1939 movie The Wizard of Oz, what color are Dorothy's slippers?", 'Ruby red', 'Silver', 'Gold', 'Blue'],
+      ['e', "What is Superman's big weakness?", 'Kryptonite', 'Water', 'Silver', 'Fire'],
+      ['e', 'Which yellow cartoon family lives in Springfield?', 'The Simpsons', 'The Griffins', 'The Flintstones', 'The Jetsons'],
+      ['e', "In Star Wars, who is Luke Skywalker's father?", 'Darth Vader', 'Obi-Wan Kenobi', 'Han Solo', 'Yoda'],
+      ['e', 'What color does the Hulk turn?', 'Green', 'Red', 'Blue', 'Purple'],
+      ['m', 'In Back to the Future, which car is the time machine?', 'DeLorean', 'Mustang', 'Corvette', 'Camaro'],
+      ['m', "What is the name of Harry Potter's owl?", 'Hedwig', 'Errol', 'Pigwidgeon', 'Fawkes'],
+      ['m', 'Which sitcom is set around a coffee shop called Central Perk?', 'Friends', 'Seinfeld', 'Frasier', 'How I Met Your Mother'],
+      ['m', 'What do fans call Grogu from The Mandalorian?', 'Baby Yoda', 'Tiny Jedi', 'Little Master', 'Space Gremlin'],
+      ['m', "What is Iron Man's real name?", 'Tony Stark', 'Steve Rogers', 'Bruce Banner', 'Bruce Wayne'],
+      ['m', 'In Stranger Things, what is the name of the girl with powers?', 'Eleven', 'Seven', 'Max', 'Nancy'],
+      ['m', 'Who is the headmaster of Hogwarts for most of the Harry Potter series?', 'Albus Dumbledore', 'Severus Snape', 'Minerva McGonagall', 'Rubeus Hagrid'],
+      ['m', 'In The Wizard of Oz, which character wants a brain?', 'The Scarecrow', 'The Tin Man', 'The Lion', 'Toto'],
+      ['m', 'Which actor played Captain Jack Sparrow?', 'Johnny Depp', 'Orlando Bloom', 'Brad Pitt', 'Tom Cruise'],
+      ['m', 'Which movie series is famous for the line "May the Force be with you"?', 'Star Wars', 'Star Trek', 'Dune', 'Avatar'],
+      ['m', 'What position does Harry Potter play in Quidditch?', 'Seeker', 'Keeper', 'Chaser', 'Beater'],
+      ['m', 'What is the starship called in the original Star Trek?', 'USS Enterprise', 'Millennium Falcon', 'Serenity', 'Galactica'],
+      ['m', 'Which cartoon family of cave people lives in Bedrock?', 'The Flintstones', 'The Jetsons', 'The Croods', 'The Fraggles'],
+      ['m', 'In The Lord of the Rings, which hobbit carries the One Ring to Mordor?', 'Frodo', 'Bilbo', 'Sam', 'Pippin'],
+      ['m', 'In which fictional African country is Black Panther set?', 'Wakanda', 'Zamunda', 'Genovia', 'Latveria'],
+      ['h', "In Harry Potter, what is the Weasley family's home called?", 'The Burrow', 'The Nest', 'Shell Cottage', 'Grimmauld Place'],
+      ['h', 'In Back to the Future, how fast must the DeLorean go to travel in time?', '88 mph', '77 mph', '100 mph', '121 mph'],
+      ['h', 'In Stranger Things, what is the name of the town?', 'Hawkins', 'Derry', 'Riverdale', 'Sunnydale'],
+      ['h', 'In Star Wars, on which forest moon do the Ewoks live?', 'Endor', 'Hoth', 'Dagobah', 'Naboo'],
+      ['h', 'In the Harry Potter books, which house is Luna Lovegood in?', 'Ravenclaw', 'Hufflepuff', 'Gryffindor', 'Slytherin']
+    ],
+    real: [
+      ['e', 'Which of these is a REAL animal?', 'Narwhal', 'Jackalope', 'Griffin', 'Wolpertinger'],
+      ['e', 'Which of these is a REAL fruit?', 'Dragon fruit', 'Unicorn fruit', 'Phoenix berry', 'Troll melon'],
+      ['e', 'Which of these is a REAL sport?', 'Cheese rolling', 'Toaster tossing', 'Sofa sprinting', 'Noodle vaulting'],
+      ['e', 'Which of these is a REAL town in the USA?', 'Boring, Oregon', 'Snoozeville, Nevada', 'Yawnton, Ohio', 'Dullsburg, Kansas'],
+      ['e', 'What color are flamingo chicks when they hatch?', 'Gray and white', 'Bright pink', 'Orange', 'Blue'],
+      ['e', 'Which food can last for thousands of years without spoiling?', 'Honey', 'Bread', 'Cheese', 'Apples'],
+      ['e', "Which animal's poop comes out shaped like cubes?", 'Wombat', 'Rabbit', 'Koala', 'Panda'],
+      ['e', 'Which of these is a REAL country?', 'Liechtenstein', 'Freedonia', 'Genovia', 'Wakanda'],
+      ['e', 'Which of these is a REAL dinosaur?', 'Stegosaurus', 'Rexasaurus', 'Thunderclaw', 'Spikodon'],
+      ['e', 'Which of these is a REAL holiday in the US?', 'Groundhog Day', 'Pancake Panic Day', 'Sock Wednesday', 'Llama Monday'],
+      ['m', 'Scientifically speaking, bananas are a type of what?', 'Berry', 'Nut', 'Vegetable', 'Grain'],
+      ['m', 'Some turtles can breathe through which body part?', 'Their butt', 'Their shell', 'Their feet', 'Their tail'],
+      ['m', 'Which of these is a REAL unit of time used in science?', 'A jiffy', 'A blink', 'A snap', 'A tick-tock'],
+      ['m', 'In the 1830s, ketchup was sold as what?', 'Medicine', 'Paint', 'Hair gel', 'Glue'],
+      ['m', 'What is the national animal of Scotland?', 'The unicorn', 'The lion', 'The stag', 'The eagle'],
+      ['m', 'What is a "zorse"?', 'A zebra-horse mix', 'A seahorse', 'A zebra-cow mix', 'A type of shoe'],
+      ['m', 'Which planet would float if you had a big enough bathtub?', 'Saturn', 'Jupiter', 'Neptune', 'Mars'],
+      ['m', 'In hot summer weather, the Eiffel Tower grows taller by about how much?', 'About 6 inches', 'About 3 feet', 'About 1 millimeter', 'It never changes'],
+      ['m', 'Selling which of these has been banned in Singapore since 1992?', 'Chewing gum', 'Chocolate', 'Soda', 'Balloons'],
+      ['m', 'What color is an octopus\'s blood?', 'Blue', 'Green', 'Red', 'Clear'],
+      ['h', 'Which super-long word is jokingly used for the fear of long words?', 'Hippopotomonstrosesquippedaliophobia', 'Lexiphobia', 'Verbophobia', 'Sesquiphobia'],
+      ['h', 'Which country has more ancient pyramids than Egypt?', 'Sudan', 'Peru', 'India', 'Greece'],
+      ['h', 'What is the dot over a lowercase "i" called?', 'A tittle', 'A twinkle', 'A dimple', 'A pip'],
+      ['h', "Which famous scientist's brain was removed and kept for study after he died?", 'Albert Einstein', 'Isaac Newton', 'Charles Darwin', 'Thomas Edison'],
+      ['h', "How fast can a hummingbird's heart beat?", 'Over 1,000 beats a minute', 'About 100 beats a minute', 'About 300 beats a minute', 'About 50 beats a minute']
+    ]
+  }
+};
+
+</script>
 <script>
 'use strict';
 /* =====================================================================
@@ -147,7 +541,7 @@ const FIREBASE_CONFIG = {
   appId: "1:236361412854:web:11e12db36385e4c3a93cd7"
 };
 
-const VERSION = '0.1';
+const VERSION = '0.2.1';
 const STALE_MS = 24 * 60 * 60 * 1000;
 const ROOM_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 const EMOJIS = ['🦊','🐼','🐸','🐙','🦄','🐯','🐵','🐧','🦖','🐝','🐢','🦁','🐨','🦉','🐳','🍕','🌮','🍩','🚀','👾','⚡','🎸','🏀','🌈'];
@@ -355,9 +749,10 @@ const QuickDraw = {
     const round = (H.state.round || 0) + 1;
     H.clearInputs();
     const goAt = Math.round(H.serverNow() + 3000 + randInt(0, 3500));
-    H.setState({ phase: 'qd-wait', round, totalRounds: this.ROUNDS, roundId: rid(), goAt, results: null, closing: false });
+    const roundId = rid();
+    H.setState({ phase: 'qd-wait', round, totalRounds: this.ROUNDS, roundId, goAt, results: null, closing: false });
     H.later(() => { Sound.play('go'); H.render(); }, goAt - H.serverNow());
-    H.later(() => this.finish(H), goAt - H.serverNow() + 5000);
+    H.later(() => this.finish(H, roundId), goAt - H.serverNow() + 5000);
   },
 
   hostOnInputs(H) {
@@ -367,13 +762,13 @@ const QuickDraw = {
     if (!cps.length) return;
     if (cps.every(p => { const i = H.inputs[p.uid]; return i && i.roundId === s.roundId; })) {
       s.closing = true;
-      H.later(() => this.finish(H), Math.max(700, s.goAt - H.serverNow() + 700));
+      H.later(() => this.finish(H, s.roundId), Math.max(700, s.goAt - H.serverNow() + 700));
     }
   },
 
-  finish(H) {
+  finish(H, roundId) {
     const s = H.state;
-    if (s.phase !== 'qd-wait') return;
+    if (s.phase !== 'qd-wait' || s.roundId !== roundId) return;
     const final = s.round >= s.totalRounds, mult = final ? 2 : 1, table = [1000, 700, 500];
     const rows = H.connectedPlayers().map(p => {
       const i = H.inputs[p.uid], ok = i && i.roundId === s.roundId;
@@ -508,8 +903,355 @@ const QuickDraw = {
   }
 };
 
-const GAMES = { 'quick-draw': QuickDraw };
-const GAME_LIST = [QuickDraw];
+/* ---------------- BUZZER BLITZ ---------------- */
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const BB_COLORS = ['#e21b3c', '#1368ce', '#c98a00', '#26890c'];
+const BB_SHAPES = ['▲', '◆', '●', '■'];
+const BB_DIFF = { e: 'Easy', m: 'Medium', h: 'Hard' };
+const bbCat = id => QBANK.cats.find(c => c.id === id) || { id, name: id, emoji: '❓' };
+
+const BuzzerBlitz = {
+  id: 'buzzer-blitz', name: 'Buzzer Blitz', emoji: '⚡', minPlayers: 1,
+  blurb: 'Vote on a topic, then race to answer on your phone. Faster right answers score more!',
+  ROUNDS: 3, PER_ROUND: 5, VOTE_MS: 12000, READ_MS: 3000, ANSWER_MS: 15000, REVEAL_MS: 6000, WAGER_MS: 15000,
+  BASE: { e: 500, m: 750, h: 1000 },
+  ORDER: ['e', 'e', 'm', 'm', 'h'],
+  maxWager(score) { return Math.max(Math.floor((score || 0) / 2), 1000); },
+
+  // --- no-repeat tracking (stored on the TV) ---
+  used() { try { return new Set(JSON.parse(localStorage.getItem('gn_bb_used') || '[]')); } catch (e) { return new Set(); } },
+  saveUsed(set) { try { localStorage.setItem('gn_bb_used', JSON.stringify([...set])); } catch (e) {} },
+  pickQuestion(cat, diff, avoid) {
+    const list = (QBANK.q[cat] || []).map((x, i) => ({ id: cat + '-' + i, d: x[0], q: x[1], right: x[2], wrong: x.slice(3) }));
+    let used = this.used();
+    const fresh = x => !used.has(x.id) && !avoid.has(x.id);
+    let pool = list.filter(x => fresh(x) && x.d === diff);
+    if (!pool.length) pool = list.filter(fresh);
+    if (!pool.length) { // whole category seen: start it over
+      used = new Set([...used].filter(id => id.slice(0, id.lastIndexOf('-')) !== cat));
+      this.saveUsed(used);
+      pool = list.filter(x => !avoid.has(x.id) && x.d === diff);
+      if (!pool.length) pool = list.filter(x => !avoid.has(x.id));
+      if (!pool.length) pool = list;
+    }
+    const p = pool[randInt(0, pool.length - 1)];
+    const answers = shuffle([p.right].concat(p.wrong));
+    return { id: p.id, cat, diff: p.d, text: p.q, answers, correct: answers.indexOf(p.right) };
+  },
+  unseenCount(cat) { const u = this.used(); return (QBANK.q[cat] || []).filter((x, i) => !u.has(cat + '-' + i)).length; },
+
+  // --- host flow ---
+  hostStart(H) {
+    H.bb = { avoid: new Set(), catsUsed: new Set(), cat: null, q: null, wagers: {} };
+    H.state.round = 0;
+    this.startVote(H);
+  },
+
+  startVote(H) {
+    const round = (H.state.round || 0) + 1;
+    if (round > this.ROUNDS) return this.startWager(H);
+    const all = QBANK.cats.map(c => c.id);
+    let opts = all.filter(c => !H.bb.catsUsed.has(c) && this.unseenCount(c) >= this.PER_ROUND);
+    if (opts.length < 3) opts = all.filter(c => !H.bb.catsUsed.has(c));
+    if (opts.length < 3) opts = all;
+    opts = shuffle(opts).slice(0, 3);
+    H.clearInputs();
+    const roundId = rid(), endsAt = Math.round(H.serverNow() + this.VOTE_MS);
+    H.setState({ phase: 'bb-vote', round, totalRounds: this.ROUNDS, roundId, cats: opts, endsAt, q: null, results: null,
+      correct: -1, closing: false, finalQ: false, qNum: 0, voteCounts: null, category: '' });
+    H.later(() => this.endVote(H, roundId), endsAt - H.serverNow());
+  },
+
+  endVote(H, roundId) {
+    const s = H.state;
+    if (s.phase !== 'bb-vote' || s.roundId !== roundId) return;
+    const counts = [0, 0, 0];
+    H.connectedPlayers().forEach(p => {
+      const i = H.inputs[p.uid];
+      if (i && i.roundId === s.roundId && i.vote >= 0 && i.vote < 3) counts[i.vote]++;
+    });
+    const max = Math.max.apply(null, counts), tied = [0, 1, 2].filter(i => counts[i] === max);
+    const cat = s.cats[tied[randInt(0, tied.length - 1)]];
+    H.bb.catsUsed.add(cat); H.bb.cat = cat;
+    const nextId = rid();
+    H.setState({ phase: 'bb-chosen', roundId: nextId, category: cat, voteCounts: counts, qNum: 0 });
+    Sound.play('join');
+    H.later(() => this.nextQuestion(H), 2800);
+  },
+
+  nextQuestion(H) {
+    const qNum = (H.state.qNum || 0) + 1;
+    if (qNum > this.PER_ROUND) return this.showStandings(H);
+    this.ask(H, this.pickQuestion(H.bb.cat, this.ORDER[qNum - 1] || 'm', H.bb.avoid), { qNum, finalQ: false });
+  },
+
+  ask(H, q, extra) {
+    H.bb.q = q; H.bb.avoid.add(q.id);
+    const u = this.used(); u.add(q.id); this.saveUsed(u);
+    H.clearInputs();
+    const roundId = rid(), answerAt = Math.round(H.serverNow() + this.READ_MS), endsAt = answerAt + this.ANSWER_MS;
+    H.setState(Object.assign({ phase: 'bb-question', roundId, category: q.cat, q: { text: q.text, answers: q.answers, diff: q.diff },
+      answerAt, endsAt, results: null, correct: -1, closing: false }, extra));
+    H.later(() => { Sound.play('go'); H.render(); }, answerAt - H.serverNow());
+    H.later(() => this.reveal(H, roundId), endsAt - H.serverNow() + 300);
+  },
+
+  hostOnInputs(H) {
+    const s = H.state;
+    if (s.closing) return;
+    const cps = H.connectedPlayers();
+    if (!cps.length) return;
+    const done = p => { const i = H.inputs[p.uid]; return i && i.roundId === s.roundId; };
+    if (!cps.every(done)) return;
+    const id = s.roundId;
+    if (s.phase === 'bb-vote') { s.closing = true; H.later(() => this.endVote(H, id), 900); }
+    else if (s.phase === 'bb-question') { s.closing = true; H.later(() => this.reveal(H, id), Math.max(900, s.answerAt - H.serverNow() + 900)); }
+    else if (s.phase === 'bb-wager') { s.closing = true; H.later(() => this.endWager(H, id), 900); }
+  },
+
+  reveal(H, roundId) {
+    const s = H.state;
+    if (s.phase !== 'bb-question' || s.roundId !== roundId) return;
+    const q = H.bb.q, base = this.BASE[q.diff] || 500, counts = [0, 0, 0, 0];
+    const rows = H.connectedPlayers().map(p => {
+      const i = H.inputs[p.uid];
+      const ok = i && i.roundId === s.roundId && i.choice >= 0 && i.choice < 4;
+      const choice = ok ? i.choice : -1;
+      if (choice >= 0) counts[choice]++;
+      const right = choice === q.correct;
+      let pts = 0;
+      if (right) {
+        const left = Math.max(0, Math.min(1, 1 - (Number(i.ms) || 0) / this.ANSWER_MS));
+        pts = Math.round(base * (0.5 + 0.5 * left) / 10) * 10;
+      }
+      let wager = 0;
+      if (s.finalQ) {
+        wager = H.bb.wagers[p.uid] || 0;
+        pts += right ? wager : -Math.min(wager, p.score || 0); // can't drop below zero
+      }
+      return { uid: p.uid, name: p.name, emoji: p.emoji || '🙂', color: p.color || '#888', choice, right, pts, wager };
+    });
+    rows.sort((a, b) => b.pts - a.pts);
+    const scores = {};
+    rows.forEach(r => { scores[r.uid] = r.pts; });
+    H.addScores(scores);
+    H.setState({ phase: 'bb-reveal', correct: q.correct, counts, results: rows });
+    Sound.play(rows.some(r => r.right) ? 'win' : 'fail');
+    const final = !!s.finalQ;
+    H.later(() => { if (final) this.showFinal(H); else this.nextQuestion(H); }, this.REVEAL_MS);
+  },
+
+  standings(H) {
+    return H.namedPlayers().sort((a, b) => (b.score || 0) - (a.score || 0))
+      .map(p => ({ uid: p.uid, name: p.name, emoji: p.emoji || '🙂', color: p.color || '#888', score: p.score || 0 }));
+  },
+
+  showStandings(H) {
+    H.setState({ phase: 'bb-standings', roundId: rid(), standings: this.standings(H), q: null });
+    H.later(() => this.startVote(H), 6500);
+  },
+
+  startWager(H) {
+    const all = QBANK.cats.map(c => c.id);
+    let opts = all.filter(c => !H.bb.catsUsed.has(c));
+    if (!opts.length) opts = all;
+    const cat = opts[randInt(0, opts.length - 1)];
+    H.bb.cat = cat; H.bb.wagers = {};
+    H.clearInputs();
+    const roundId = rid(), endsAt = Math.round(H.serverNow() + this.WAGER_MS);
+    H.setState({ phase: 'bb-wager', round: this.ROUNDS, roundId, category: cat, endsAt, q: null, results: null, closing: false, finalQ: true });
+    H.later(() => this.endWager(H, roundId), endsAt - H.serverNow());
+  },
+
+  endWager(H, roundId) {
+    const s = H.state;
+    if (s.phase !== 'bb-wager' || s.roundId !== roundId) return;
+    H.connectedPlayers().forEach(p => {
+      const i = H.inputs[p.uid];
+      const w = i && i.roundId === s.roundId ? Math.round(Number(i.wager) || 0) : 0;
+      H.bb.wagers[p.uid] = Math.max(0, Math.min(w, this.maxWager(p.score)));
+    });
+    this.ask(H, this.pickQuestion(H.bb.cat, Math.random() < 0.5 ? 'm' : 'h', H.bb.avoid), { qNum: 1, finalQ: true });
+  },
+
+  showFinal(H) {
+    H.setState({ phase: 'bb-final', roundId: rid(), standings: this.standings(H) });
+    Sound.play('win');
+  },
+
+  hostResume(H) {
+    const s = H.state;
+    if (!H.bb) return H.toLobby();
+    if (s.phase === 'bb-vote') { H.state.round = (s.round || 1) - 1; return this.startVote(H); }
+    if (s.phase === 'bb-chosen') return this.nextQuestion(H);
+    if (s.phase === 'bb-question') return this.ask(H, H.bb.q, { qNum: s.qNum, finalQ: !!s.finalQ }); // ask again
+    if (s.phase === 'bb-reveal') return s.finalQ ? this.showFinal(H) : this.nextQuestion(H);
+    if (s.phase === 'bb-standings') return this.startVote(H);
+    if (s.phase === 'bb-wager') return this.startWager(H);
+  },
+
+  // --- TV screens ---
+  timerBar(start, end) {
+    const total = Math.max(1, end - start), elapsed = Math.max(0, serverNow() - start);
+    return `<div class="tbar"><div style="animation-duration:${total}ms;animation-delay:-${Math.min(elapsed, total)}ms"></div></div>`;
+  },
+  standingsHtml(st) {
+    return `<div class="results">${st.map((p, idx) => `
+      <div class="rrow ${idx === 0 ? 'first' : ''}">
+        <div class="rp">${MEDALS[idx] || idx + 1}</div>
+        <div class="avatar" style="background:${esc(p.color)}">${esc(p.emoji)}</div>
+        <div class="rn">${esc(p.name)}</div><div class="rpts">${p.score}</div></div>`).join('')}</div>`;
+  },
+  answerGrid(s, reveal) {
+    const q = s.q || { answers: [] }, locked = !reveal && H_now() < s.answerAt;
+    return `<div class="agrid">${q.answers.map((a, i) => {
+      if (locked) return `<div class="ans hidden">${BB_SHAPES[i]}</div>`;
+      const cls = reveal ? (i === s.correct ? 'right' : 'dim') : '';
+      const cnt = reveal && s.counts ? `<span class="cnt">${s.counts[i] || 0}</span>` : '';
+      return `<div class="ans ${cls}" style="background:${BB_COLORS[i]}"><span class="sh">${BB_SHAPES[i]}</span><span>${esc(a)}</span>${cnt}</div>`;
+    }).join('')}</div>`;
+  },
+
+  hostRender(H) {
+    const s = H.state, cat = bbCat(s.category);
+    if (s.phase === 'bb-vote') {
+      const counts = [0, 0, 0];
+      H.connectedPlayers().forEach(p => { const i = H.inputs[p.uid]; if (i && i.roundId === s.roundId && i.vote >= 0 && i.vote < 3) counts[i.vote]++; });
+      return `<div class="banner" style="text-align:center">Round ${s.round} of ${s.totalRounds}: vote for a topic on your phone!</div>
+        ${this.timerBar(s.endsAt - this.VOTE_MS, s.endsAt)}
+        <div class="catcards">${(s.cats || []).map((c, i) => { const k = bbCat(c); return `
+          <div class="catcard"><div class="e">${k.emoji}</div><div class="n">${esc(k.name)}</div>
+          <div class="v">${counts[i]} vote${counts[i] === 1 ? '' : 's'}</div></div>`; }).join('')}</div>`;
+    }
+    if (s.phase === 'bb-chosen') {
+      return `<div class="bigtopic"><div class="label">Next topic</div><div class="e">${cat.emoji}</div><div class="n">${esc(cat.name)}</div></div>`;
+    }
+    if (s.phase === 'bb-question' || s.phase === 'bb-reveal') {
+      const reveal = s.phase === 'bb-reveal', q = s.q || {};
+      const pts = this.BASE[q.diff] || 500;
+      const head = `<div class="bbhead">
+        ${s.finalQ ? '<span class="badge f">FINAL QUESTION</span>' : `<span>Question ${s.qNum} of ${this.PER_ROUND}</span>`}
+        <span>${cat.emoji} ${esc(cat.name)}</span>
+        <span class="badge ${esc(q.diff)}">${BB_DIFF[q.diff] || ''} · up to ${pts}</span></div>`;
+      let bottom;
+      if (reveal) {
+        const rows = (s.results || []).map(r => `
+          <div class="rrow"><div class="avatar" style="background:${esc(r.color)}">${esc(r.emoji)}</div>
+          <div class="rn">${esc(r.name)}</div><div class="rm" style="width:auto">${r.right ? '✅' : (r.choice < 0 ? '⏱️' : '❌')}</div>
+          <div class="rpts" style="${r.pts < 0 ? 'color:var(--bad)' : ''}">${r.pts > 0 ? '+' + r.pts : (r.pts < 0 ? r.pts : '')}</div></div>`).join('');
+        bottom = `<div class="split">${this.answerGrid(s, true)}<div class="results">${rows}</div></div>`;
+      } else {
+        const locked = H.serverNow() < s.answerAt;
+        const n = H.connectedPlayers().filter(p => { const i = H.inputs[p.uid]; return i && i.roundId === s.roundId; }).length;
+        bottom = `${locked ? `<div class="tbar" style="opacity:.3"><div style="animation:none"></div></div>` : this.timerBar(s.answerAt, s.endsAt)}
+          ${this.answerGrid(s, false)}
+          <div class="hints" style="justify-content:center">${locked ? 'Read the question… answers unlock in a moment' : `${n} of ${H.connectedPlayers().length} answered`}</div>`;
+      }
+      return `${head}<div class="bbq">${esc(q.text)}</div>${bottom}`;
+    }
+    if (s.phase === 'bb-standings') {
+      return `<div class="banner">Scores after round ${s.round} of ${s.totalRounds}</div>${this.standingsHtml(s.standings || [])}`;
+    }
+    if (s.phase === 'bb-wager') {
+      const chips = H.connectedPlayers().map(p => {
+        const i = H.inputs[p.uid], ok = i && i.roundId === s.roundId;
+        return `<span class="chip">${esc(p.emoji)} ${esc(p.name)} ${ok ? '🔒' : '…'}</span>`;
+      }).join('');
+      return `<div class="bigtopic"><span class="badge f" style="font-size:3vh">FINAL QUESTION</span>
+        <div class="e">${cat.emoji}</div><div class="n">${esc(cat.name)}</div>
+        <div class="qd-sub">Make your wager on your phone! Right answers win it, wrong answers lose it.</div>
+        <div style="width:60vw">${this.timerBar(s.endsAt - this.WAGER_MS, s.endsAt)}</div>
+        <div class="chips">${chips}</div></div>`;
+    }
+    if (s.phase === 'bb-final') {
+      const st = s.standings || [];
+      return `<div class="banner">🏆 ${st[0] ? `<span class="gold">${esc(st[0].emoji)} ${esc(st[0].name)}</span> wins Buzzer Blitz!` : 'Game over!'}</div>
+        ${this.standingsHtml(st)}
+        <div class="row" style="margin-top:2vh">
+          <button class="btn primary nav" data-nav="bb-again" data-autofocus data-action="startGame" data-arg="buzzer-blitz">Play again</button>
+          <button class="btn nav" data-nav="bb-lobby" data-action="toLobby">Back to lobby</button></div>`;
+    }
+    return `<div class="center">Get ready…</div>`;
+  },
+
+  // --- phone screens ---
+  phoneRender(P) {
+    const s = P.state, cat = bbCat(s.category);
+    const inp = P.myInput && P.myInput.roundId === s.roundId ? P.myInput : null;
+    const me = P.me || {};
+    if (s.phase === 'bb-vote') {
+      if (inp) {
+        const k = bbCat((s.cats || [])[inp.vote]);
+        return P.paint('bbv-done-' + s.roundId, `<div class="pcenter"><div class="huge">${k.emoji}</div><h1>You voted for ${esc(k.name)}</h1><div class="muted">Watch the TV</div></div>`);
+      }
+      return P.paint('bbv-' + s.roundId, `<div class="pwrap"><h1 style="text-align:center">Pick the next topic</h1>
+        <div class="plist">${(s.cats || []).map((c, i) => { const k = bbCat(c); return `
+          <button class="pcat" data-action="bbVote" data-arg="${i}"><span class="e">${k.emoji}</span><span>${esc(k.name)}</span></button>`; }).join('')}</div></div>`);
+    }
+    if (s.phase === 'bb-chosen') {
+      return P.paint('bbc-' + s.roundId, `<div class="pcenter"><div class="label">Next topic</div><div class="huge">${cat.emoji}</div><h1>${esc(cat.name)}</h1></div>`);
+    }
+    if (s.phase === 'bb-question') {
+      const q = s.q || { answers: [] };
+      if (inp) {
+        const i = inp.choice;
+        return P.paint('bbq-done-' + s.roundId, `<div class="pcenter">
+          <div class="pans" style="background:${BB_COLORS[i]};width:100%;max-width:340px"><span class="sh">${BB_SHAPES[i]}</span><span>${esc(q.answers[i])}</span></div>
+          <h1>Locked in!</h1><div class="muted">Watch the TV</div></div>`);
+      }
+      if (P.serverNow() < s.answerAt) {
+        if (P.paint('bbq-read-' + s.roundId, `<div class="pcenter"><div class="pmeta">${cat.emoji} ${esc(cat.name)}${s.finalQ ? ' · FINAL' : ''}</div>
+            <div class="pq">${esc(q.text)}</div><h1>Get ready…</h1></div>`)) {
+          const t = setTimeout(() => { P.renderKey = ''; P.render(); }, Math.max(0, s.answerAt - P.serverNow()) + 30);
+          P.onCleanup(() => clearTimeout(t));
+        }
+        return;
+      }
+      if (P.serverNow() > s.endsAt) return P.paint('bbq-late-' + s.roundId, `<div class="pcenter"><div class="huge">⏱️</div><h1>Time's up!</h1></div>`);
+      if (P.paint('bbq-' + s.roundId, `<div class="pwrap"><div class="pq">${esc(q.text)}</div>
+          <div class="pgrid">${q.answers.map((a, i) => `
+            <button class="pans" data-i="${i}" style="background:${BB_COLORS[i]}"><span class="sh">${BB_SHAPES[i]}</span><span>${esc(a)}</span></button>`).join('')}</div></div>`)) {
+        let sent = false;
+        app.querySelectorAll('.pans').forEach(b => b.addEventListener('click', () => {
+          if (sent) return;
+          sent = true;
+          P.vibrate(30);
+          P.submit({ type: 'answer', choice: Number(b.dataset.i), ms: Math.max(0, Math.round(P.serverNow() - s.answerAt)) });
+        }));
+      }
+      return;
+    }
+    if (s.phase === 'bb-reveal') {
+      const r = (s.results || []).find(x => x.uid === P.uid), q = s.q || { answers: [] };
+      const ans = q.answers[s.correct];
+      let top, line;
+      if (r && r.right) { top = '✅'; line = `Correct! ${r.pts > 0 ? '+' + r.pts : ''}`; }
+      else { top = r && r.choice < 0 ? '⏱️' : '❌'; line = r && r.pts < 0 ? `${r.pts} points` : 'Not this time'; }
+      return P.paint('bbr-' + s.roundId, `<div class="pcenter"><div class="huge">${top}</div><h1>${line}</h1>
+        <div class="muted">The answer was</div><div style="font-size:22px;font-weight:800">${esc(ans)}</div></div>`);
+    }
+    if (s.phase === 'bb-standings' || s.phase === 'bb-final') {
+      const st = s.standings || [], idx = st.findIndex(x => x.uid === P.uid);
+      return P.paint('bbs-' + s.roundId, `<div class="pcenter"><div class="huge">${idx >= 0 ? (MEDALS[idx] || '🎯') : '🎯'}</div>
+        <h1>${idx >= 0 ? `You're #${idx + 1}` : ''}</h1><div class="muted">${idx >= 0 ? st[idx].score + ' points' : ''}</div>
+        <div class="muted">${s.phase === 'bb-final' ? 'Game over! Look at the TV.' : 'Next round soon…'}</div></div>`);
+    }
+    if (s.phase === 'bb-wager') {
+      if (inp) return P.paint('bbw-done-' + s.roundId, `<div class="pcenter"><div class="huge">🔒</div><h1>Wager locked: ${Number(inp.wager) || 0}</h1><div class="muted">Get ready for the final question!</div></div>`);
+      const max = this.maxWager(me.score), opts = [0, 0.25, 0.5, 0.75, 1].map(f => Math.round(max * f / 50) * 50);
+      const uniq = opts.filter((v, i) => opts.indexOf(v) === i);
+      return P.paint('bbw-' + s.roundId, `<div class="pwrap"><div class="pmeta">FINAL QUESTION · ${cat.emoji} ${esc(cat.name)}</div>
+        <h1 style="text-align:center">How much do you bet?</h1>
+        <div class="pmeta">You have ${me.score || 0} points. Right answer: win your bet. Wrong: lose it.</div>
+        <div class="plist">${uniq.map(v => `<button class="pcat" data-action="bbWager" data-arg="${v}" style="justify-content:center">${v === 0 ? 'Bet nothing' : 'Bet ' + v}</button>`).join('')}</div></div>`);
+    }
+    P.paint('bb-other-' + s.phase, `<div class="pcenter"><div class="huge">⚡</div><h1>Get ready…</h1></div>`);
+  }
+};
+const H_now = () => serverNow();
+
+const GAMES = { 'quick-draw': QuickDraw, 'buzzer-blitz': BuzzerBlitz };
+const GAME_LIST = [BuzzerBlitz, QuickDraw];
 
 /* =====================================================================
    LANDING
@@ -895,7 +1637,8 @@ const Phone = {
       console.error(e);
       return toast("Couldn't join. Is the TV still on this room?");
     }
-    if (this.joined) { this.renderKey = ''; this.render(); }
+    this.renderKey = ''; // leave the form screen
+    if (this.joined) this.render();
     else this.enter();
   },
 
@@ -959,6 +1702,8 @@ const Phone = {
       pickColor: (v, el) => { this.sel.color = v; el.parentNode.querySelectorAll('.sel').forEach(x => x.classList.remove('sel')); el.classList.add('sel'); },
       join: () => this.join(),
       edit: () => this.joinForm(this.me),
+      bbVote: v => { if (!(this.myInput && this.myInput.roundId === this.state.roundId)) { this.vibrate(30); this.submit({ type: 'vote', vote: Number(v) }); } },
+      bbWager: v => { if (!(this.myInput && this.myInput.roundId === this.state.roundId)) { this.vibrate(30); this.submit({ type: 'wager', wager: Number(v) }); } },
       rejoin: () => { location.reload(); },
       enterCode: () => { location.href = location.pathname; }
     };
