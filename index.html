@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Game Night</title>
+<meta name="theme-color" content="#141026">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Game Night">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%89%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#141026; --panel:#221a3d; --panel2:#2f2554; --text:#fff; --muted:#b8b0d8;
+  --accent:#ffcc33; --accent2:#ff5d8f; --good:#2ee59d; --bad:#ff4d4d; --wait:#e8344e;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+body{overflow:hidden}
+button{font:inherit;color:inherit}
+.muted{color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5em;border:none;border-radius:1em;
+  padding:.8em 1.4em;font-weight:800;background:var(--panel2);color:var(--text);cursor:pointer;outline:none;
+  transition:transform .12s, box-shadow .12s, background .12s}
+.btn.primary{background:var(--accent);color:#231a00}
+.btn.danger{background:var(--bad)}
+.btn:disabled{opacity:.45}
+.nav.focused{box-shadow:0 0 0 .4vh #fff,0 0 0 1vh var(--accent2);transform:scale(1.05);position:relative;z-index:2}
+.center{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;height:100%;gap:2vh}
+.toast{position:fixed;left:50%;bottom:6vh;transform:translateX(-50%);background:#000c;color:#fff;padding:.8em 1.4em;
+  border-radius:1em;font-weight:700;z-index:99;font-size:clamp(16px,2.4vh,32px)}
+
+/* ---------- Landing ---------- */
+body.landing #app{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4vh;padding:5vh 5vw;text-align:center}
+body.landing h1{font-size:clamp(40px,9vh,110px);margin:0}
+body.landing .btn{font-size:clamp(20px,3.4vh,44px);min-width:min(80vw,16em)}
+body.landing input{font-size:clamp(28px,5vh,60px);text-align:center;letter-spacing:.3em;text-transform:uppercase;width:6.5em;
+  padding:.3em;border-radius:.4em;border:3px solid var(--panel2);background:var(--panel);color:#fff}
+
+/* ---------- TV ---------- */
+body.tv{font-size:2.6vh}
+body.tv #app{position:fixed;inset:0;padding:5vh 5vw;display:flex;flex-direction:column}
+.tv h2{font-size:3.4vh;margin:0 0 1.5vh}
+.lobby{flex:1;display:grid;grid-template-columns:34% 1fr;gap:4vw;min-height:0}
+.lobby-left{background:var(--panel);border-radius:3vh;padding:3vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5vh;text-align:center}
+.label{color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.1em;font-size:2.2vh}
+.qr{background:#fff;padding:1.6vh;border-radius:2vh;width:34vh;height:34vh}
+.qr img,.qr canvas{width:100%!important;height:100%!important;display:block}
+.code{font-size:10vh;font-weight:900;letter-spacing:.15em;color:var(--accent);line-height:1}
+.url{font-size:2vh;color:var(--muted);word-break:break-all}
+.lobby-right{display:flex;flex-direction:column;min-height:0;gap:2vh}
+.players{display:flex;flex-wrap:wrap;gap:1.5vh;align-content:flex-start;min-height:14vh}
+.ptile{display:flex;align-items:center;gap:1vh;background:var(--panel);border-radius:2vh;padding:1vh 2vh 1vh 1vh;border:none;cursor:pointer}
+.ptile.off{opacity:.4}
+.avatar{width:6vh;height:6vh;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:3.6vh;flex:none}
+.pname{font-weight:800;font-size:2.6vh}
+.pscore{color:var(--muted);font-size:2vh}
+.empty{color:var(--muted);font-size:2.6vh;padding:2vh 0}
+.games{display:flex;gap:2vw;flex-wrap:wrap}
+.card{background:var(--panel2);border-radius:2.5vh;padding:2.5vh;width:30vh;text-align:left;display:flex;flex-direction:column;gap:1vh;border:none;cursor:pointer}
+.card .ce{font-size:6vh}
+.card .ct{font-size:3vh;font-weight:900}
+.card .cd{font-size:2vh;color:var(--muted);font-weight:500}
+.row{display:flex;gap:2vw;flex-wrap:wrap;margin-top:auto}
+.row .btn{font-size:2.4vh}
+.hints{margin-top:2vh;color:var(--muted);font-size:2.2vh;display:flex;gap:3vw}
+.kb{display:inline-flex;align-items:center;justify-content:center;width:3.2vh;height:3.2vh;border-radius:50%;font-weight:900;color:#000;margin-right:.6vh;font-size:1.8vh}
+.kb.a{background:#3ddc4a}.kb.b{background:#ff4444}
+.topbar{display:flex;align-items:center;gap:3vw;margin-bottom:2vh;font-size:2.4vh;color:var(--muted)}
+.topbar .gt{font-size:3.4vh;font-weight:900;color:#fff}
+.topbar .sp{flex:1}
+.game-wrap{flex:1;display:flex;flex-direction:column;min-height:0}
+.overlay{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;z-index:50}
+.modal{background:var(--panel);border-radius:3vh;padding:5vh 6vh;text-align:center;display:flex;flex-direction:column;gap:3vh;min-width:40vw}
+.modal h2{font-size:5vh;margin:0}
+.modal .btns{display:flex;gap:2vw;justify-content:center}
+.modal .btn{font-size:3vh}
+
+/* Quick Draw TV */
+.qd-panel{flex:1;border-radius:3vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;text-align:center;padding:3vh}
+.qd-panel.red{background:var(--wait)}
+.qd-panel.green{background:#17b26a}
+.qd-big{font-size:14vh;font-weight:900;line-height:1}
+.qd-sub{font-size:3.4vh;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:1.2vh;justify-content:center;max-width:80vw}
+.chip{background:#0004;border-radius:99px;padding:.6vh 1.6vh;font-size:2.4vh;font-weight:700}
+.results{flex:1;display:flex;flex-direction:column;gap:1.2vh;overflow:hidden}
+.rrow{display:flex;align-items:center;gap:2vh;background:var(--panel);border-radius:2vh;padding:1.2vh 2vh;font-size:3vh}
+.rrow .rp{width:6vh;font-size:4vh;text-align:center}
+.rrow .rn{flex:1;font-weight:800}
+.rrow .rm{color:var(--muted);width:20vh;text-align:right}
+.rrow .rpts{width:14vh;text-align:right;font-weight:900;color:var(--good)}
+.rrow.first{background:#3d2f00;box-shadow:0 0 0 .3vh var(--accent)}
+.banner{font-size:4vh;font-weight:900;margin-bottom:1vh}
+.banner .gold{color:var(--accent)}
+
+/* ---------- Phone ---------- */
+body.phone{overflow:auto;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:manipulation;font-size:18px}
+body.phone #app{min-height:100%;max-width:520px;margin:0 auto;padding:24px 20px calc(24px + env(safe-area-inset-bottom))}
+.phone h1{font-size:28px;margin:8px 0 4px}
+.phone .btn{width:100%;font-size:20px;min-height:60px}
+.phone input[type=text]{width:100%;font-size:22px;padding:14px 16px;border-radius:14px;border:3px solid var(--panel2);background:var(--panel);color:#fff;outline:none}
+.phone input[type=text]:focus{border-color:var(--accent)}
+.field{margin:18px 0}
+.field .lbl{font-weight:800;margin-bottom:8px;color:var(--muted)}
+.emojis{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.emojis button{font-size:30px;aspect-ratio:1;border-radius:14px;border:3px solid transparent;background:var(--panel);cursor:pointer}
+.colors{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}
+.colors button{aspect-ratio:1;border-radius:50%;border:3px solid transparent;cursor:pointer}
+.emojis .sel,.colors .sel{border-color:#fff;transform:scale(1.08)}
+.pcenter{min-height:calc(100vh - 48px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px}
+.bigav{width:120px;height:120px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:68px}
+.huge{font-size:72px;line-height:1}
+.small-link{background:none;border:none;color:var(--muted);text-decoration:underline;font-size:16px;padding:10px;cursor:pointer}
+.tapzone{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;
+  font-size:16vw;font-weight:900;padding:20px;touch-action:none}
+.tapzone small{font-size:18px;font-weight:700;opacity:.9}
+.tapzone.wait{background:var(--wait)}
+.tapzone.go{background:#17b26a}
+.tapzone.done{background:var(--panel)}
+.tapzone.bad{background:#5a1a24}
+</style>
+</head>
+<body>
+<div id="app"><div class="center">Loading…</div></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+'use strict';
+/* =====================================================================
+   GAME NIGHT — v0.1 (hub + Quick Draw)
+   ===================================================================== */
+
+// ---- Your Firebase project settings ----
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyCl-Q-AABUlrGDhigG4pZ2Gp2QGXudxcz4",
+  authDomain: "game-night-3cd7a.firebaseapp.com",
+  databaseURL: "https://game-night-3cd7a-default-rtdb.firebaseio.com",
+  projectId: "game-night-3cd7a",
+  storageBucket: "game-night-3cd7a.firebasestorage.app",
+  messagingSenderId: "236361412854",
+  appId: "1:236361412854:web:11e12db36385e4c3a93cd7"
+};
+
+const VERSION = '0.1';
+const STALE_MS = 24 * 60 * 60 * 1000;
+const ROOM_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+const EMOJIS = ['🦊','🐼','🐸','🐙','🦄','🐯','🐵','🐧','🦖','🐝','🐢','🦁','🐨','🦉','🐳','🍕','🌮','🍩','🚀','👾','⚡','🎸','🏀','🌈'];
+const COLORS = ['#ff5d5d','#ff9f43','#feca57','#1dd1a1','#48dbfb','#5f8bff','#a55eea','#ff6bcb'];
+const MEDALS = ['🥇','🥈','🥉'];
+
+const app = document.getElementById('app');
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const randInt = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const rid = () => Math.random().toString(36).slice(2, 10);
+const isXbox = /xbox/i.test(navigator.userAgent);
+
+function toast(msg) {
+  const t = document.createElement('div');
+  t.className = 'toast'; t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+// ---------------- Firebase ----------------
+let db, auth, uid = null, serverOffset = 0;
+function initFirebase() {
+  firebase.initializeApp(FIREBASE_CONFIG);
+  auth = firebase.auth();
+  db = firebase.database();
+  db.ref('.info/serverTimeOffset').on('value', s => { serverOffset = s.val() || 0; });
+}
+const serverNow = () => Date.now() + serverOffset;
+const TS = () => firebase.database.ServerValue.TIMESTAMP;
+async function signIn() {
+  await new Promise(res => { const un = auth.onAuthStateChanged(u => { un(); res(u); }); });
+  if (!auth.currentUser) await auth.signInAnonymously();
+  uid = auth.currentUser.uid;
+  return uid;
+}
+
+// ---------------- Wake lock ----------------
+let wakeWanted = false;
+async function requestWakeLock() {
+  wakeWanted = true;
+  try { if ('wakeLock' in navigator) await navigator.wakeLock.request('screen'); } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && wakeWanted) requestWakeLock();
+});
+
+// ---------------- Sound ----------------
+const Sound = {
+  ctx: null,
+  unlock() {
+    try {
+      if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      if (this.ctx.state === 'suspended') this.ctx.resume();
+    } catch (e) {}
+  },
+  tone(f, d = 0.15, type = 'sine', v = 0.2, when = 0) {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime + when;
+    const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.001, t + d);
+    o.connect(g); g.connect(this.ctx.destination);
+    o.start(t); o.stop(t + d + 0.02);
+  },
+  play(name) {
+    const s = {
+      join: () => { this.tone(660, .12, 'triangle'); this.tone(990, .18, 'triangle', .2, .1); },
+      go: () => this.tone(880, .4, 'square', .15),
+      select: () => this.tone(720, .05, 'sine', .07),
+      win: () => [523, 659, 784, 1047].forEach((f, i) => this.tone(f, .22, 'triangle', .18, i * .1)),
+      fail: () => this.tone(180, .35, 'sawtooth', .12)
+    };
+    if (s[name]) s[name]();
+  }
+};
+
+// ---------------- Controller / keyboard navigation (TV) ----------------
+let actions = {};
+function show(html) { app.innerHTML = html; Nav.refresh(); }
+app.addEventListener('click', e => {
+  const el = e.target.closest('[data-action]');
+  if (!el || el.disabled) return;
+  const fn = actions[el.dataset.action];
+  if (fn) fn(el.dataset.arg, el);
+});
+
+const Nav = {
+  on: false, focusedId: null, onBack: null, onPause: null, lastPad: 0, padPrev: {}, stickNext: 0, stickHeld: false,
+  items() {
+    const scope = app.querySelector('.overlay') || app;
+    return [...scope.querySelectorAll('.nav')].filter(e => !e.disabled && e.offsetParent !== null);
+  },
+  refresh() {
+    if (!this.on) return;
+    const items = this.items();
+    if (!items.length) { this.focusedId = null; return; }
+    const el = items.find(e => e.dataset.nav && e.dataset.nav === this.focusedId)
+      || items.find(e => e.hasAttribute('data-autofocus')) || items[0];
+    this.set(el, false);
+  },
+  set(el, sound = true) {
+    app.querySelectorAll('.nav.focused').forEach(e => e.classList.remove('focused'));
+    el.classList.add('focused');
+    this.focusedId = el.dataset.nav || null;
+    if (sound) Sound.play('select');
+  },
+  current() { return this.items().find(e => e.classList.contains('focused')); },
+  move(dir) {
+    const items = this.items(), cur = this.current();
+    if (!cur) { this.refresh(); return; }
+    const r = cur.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    let best = null, bestScore = Infinity;
+    for (const el of items) {
+      if (el === cur) continue;
+      const b = el.getBoundingClientRect(), dx = b.left + b.width / 2 - cx, dy = b.top + b.height / 2 - cy;
+      let p, s;
+      if (dir === 'left') { if (dx >= -2) continue; p = -dx; s = Math.abs(dy); }
+      else if (dir === 'right') { if (dx <= 2) continue; p = dx; s = Math.abs(dy); }
+      else if (dir === 'up') { if (dy >= -2) continue; p = -dy; s = Math.abs(dx); }
+      else { if (dy <= 2) continue; p = dy; s = Math.abs(dx); }
+      const score = p + s * 2;
+      if (score < bestScore) { bestScore = score; best = el; }
+    }
+    if (best) this.set(best);
+  },
+  handle(a) {
+    if (!this.on) return;
+    if (a === 'back') { if (this.onBack) this.onBack(); }
+    else if (a === 'pause') { if (this.onPause) this.onPause(); }
+    else if (a === 'select') { const c = this.current(); if (c) c.click(); }
+    else this.move(a);
+  },
+  init() {
+    try { navigator.gamepadInputEmulation = 'gamepad'; } catch (e) {}
+    const map = {
+      ArrowUp:'up', ArrowDown:'down', ArrowLeft:'left', ArrowRight:'right',
+      GamepadDPadUp:'up', GamepadDPadDown:'down', GamepadDPadLeft:'left', GamepadDPadRight:'right',
+      GamepadLeftThumbstickUp:'up', GamepadLeftThumbstickDown:'down', GamepadLeftThumbstickLeft:'left', GamepadLeftThumbstickRight:'right',
+      Enter:'select', GamepadA:'select', Escape:'back', GamepadB:'back', BrowserBack:'back', GamepadMenu:'pause'
+    };
+    document.addEventListener('keydown', e => {
+      if (!this.on) return;
+      const typing = e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA');
+      const a = map[e.key];
+      if (!a) return;
+      if (typing && (a === 'left' || a === 'right' || a === 'select')) return;
+      e.preventDefault();
+      if (performance.now() - this.lastPad < 250) return; // already handled via Gamepad API
+      this.handle(a);
+    });
+    app.addEventListener('mouseover', e => {
+      const el = e.target.closest('.nav');
+      if (el && this.on && !el.classList.contains('focused')) this.set(el, false);
+    });
+    const btnMap = { 0:'select', 1:'back', 9:'pause', 12:'up', 13:'down', 14:'left', 15:'right' };
+    const loop = () => {
+      const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+      for (const p of pads) {
+        if (!p) continue;
+        for (const k in btnMap) {
+          const key = p.index + ':' + k, b = p.buttons[+k], down = !!(b && b.pressed);
+          if (down && !this.padPrev[key]) { this.lastPad = performance.now(); this.handle(btnMap[k]); }
+          this.padPrev[key] = down;
+        }
+        const ax = p.axes[0] || 0, ay = p.axes[1] || 0, t = performance.now();
+        if (Math.max(Math.abs(ax), Math.abs(ay)) > 0.6) {
+          if (t > this.stickNext) {
+            this.lastPad = t;
+            this.handle(Math.abs(ax) > Math.abs(ay) ? (ax > 0 ? 'right' : 'left') : (ay > 0 ? 'down' : 'up'));
+            this.stickNext = t + (this.stickHeld ? 180 : 400); this.stickHeld = true;
+          }
+        } else { this.stickHeld = false; this.stickNext = 0; }
+      }
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  }
+};
+
+// Keep the Xbox B button from leaving the page
+function trapBack() {
+  try {
+    history.pushState({ gn: 1 }, '', location.href);
+    window.addEventListener('popstate', () => {
+      history.pushState({ gn: 1 }, '', location.href);
+      Nav.handle('back');
+    });
+  } catch (e) {}
+}
+
+/* =====================================================================
+   GAME MODULES
+   Each game provides:
+     id, name, emoji, blurb, minPlayers
+     hostStart(H), hostRender(H) -> html, hostOnInputs(H), hostResume(H)
+     phoneRender(P)
+   ===================================================================== */
+const QuickDraw = {
+  id: 'quick-draw', name: 'Quick Draw', emoji: '🤠', minPlayers: 1, ROUNDS: 5,
+  blurb: 'Tap the instant your phone turns green. Fastest finger wins!',
+
+  hostStart(H) { H.state.round = 0; this.nextRound(H); },
+
+  nextRound(H) {
+    const round = (H.state.round || 0) + 1;
+    H.clearInputs();
+    const goAt = Math.round(H.serverNow() + 3000 + randInt(0, 3500));
+    H.setState({ phase: 'qd-wait', round, totalRounds: this.ROUNDS, roundId: rid(), goAt, results: null, closing: false });
+    H.later(() => { Sound.play('go'); H.render(); }, goAt - H.serverNow());
+    H.later(() => this.finish(H), goAt - H.serverNow() + 5000);
+  },
+
+  hostOnInputs(H) {
+    const s = H.state;
+    if (s.phase !== 'qd-wait' || s.closing) return;
+    const cps = H.connectedPlayers();
+    if (!cps.length) return;
+    if (cps.every(p => { const i = H.inputs[p.uid]; return i && i.roundId === s.roundId; })) {
+      s.closing = true;
+      H.later(() => this.finish(H), Math.max(700, s.goAt - H.serverNow() + 700));
+    }
+  },
+
+  finish(H) {
+    const s = H.state;
+    if (s.phase !== 'qd-wait') return;
+    const final = s.round >= s.totalRounds, mult = final ? 2 : 1, table = [1000, 700, 500];
+    const rows = H.connectedPlayers().map(p => {
+      const i = H.inputs[p.uid], ok = i && i.roundId === s.roundId;
+      return {
+        uid: p.uid, name: p.name, emoji: p.emoji || '🙂', color: p.color || '#888',
+        ms: ok && !i.falseStart ? Math.max(0, Math.round(Number(i.reactionMs) || 0)) : -1,
+        fs: !!(ok && i.falseStart), pts: 0, place: 0
+      };
+    });
+    const valid = rows.filter(r => r.ms >= 0).sort((a, b) => a.ms - b.ms);
+    valid.forEach((r, idx) => { r.place = idx + 1; r.pts = (table[idx] || 250) * mult; });
+    const order = [...valid, ...rows.filter(r => r.fs), ...rows.filter(r => r.ms < 0 && !r.fs)];
+    const scores = {};
+    order.forEach(r => { if (r.pts) scores[r.uid] = r.pts; });
+    H.addScores(scores);
+    H.setState({ phase: 'qd-results', results: order });
+    Sound.play(valid.length ? 'win' : 'fail');
+    H.later(() => { if (final) this.showFinal(H); else this.nextRound(H); }, 6000);
+  },
+
+  showFinal(H) {
+    const standings = H.namedPlayers().sort((a, b) => (b.score || 0) - (a.score || 0))
+      .map(p => ({ uid: p.uid, name: p.name, emoji: p.emoji || '🙂', color: p.color || '#888', score: p.score || 0 }));
+    H.setState({ phase: 'qd-final', standings });
+    Sound.play('win');
+  },
+
+  hostResume(H) {
+    const s = H.state;
+    if (s.phase === 'qd-final') return;
+    if (s.phase === 'qd-results') { if (s.round >= s.totalRounds) this.showFinal(H); else this.nextRound(H); }
+    else { H.state.round = Math.max(0, (s.round || 1) - 1); this.nextRound(H); } // replay interrupted round
+  },
+
+  hostRender(H) {
+    const s = H.state;
+    const roundLbl = `Round ${s.round} of ${s.totalRounds}${s.round >= s.totalRounds ? ' · <span style="color:var(--accent)">Double points!</span>' : ''}`;
+    if (s.phase === 'qd-wait') {
+      const green = H.serverNow() >= s.goAt;
+      const chips = H.connectedPlayers().map(p => {
+        const i = H.inputs[p.uid], ok = i && i.roundId === s.roundId;
+        const mark = !ok ? '…' : (i.falseStart ? '😬' : '✓');
+        return `<span class="chip">${esc(p.emoji)} ${esc(p.name)} ${mark}</span>`;
+      }).join('');
+      return `<div class="qd-panel ${green ? 'green' : 'red'}">
+        <div class="qd-sub">${roundLbl}</div>
+        <div class="qd-big">${green ? 'GO!' : 'WAIT…'}</div>
+        <div class="qd-sub">${green ? 'Tap your phone!' : 'Tap your phone the moment it turns GREEN'}</div>
+        <div class="chips">${chips}</div></div>`;
+    }
+    if (s.phase === 'qd-results') {
+      const rows = (s.results || []).map((r, idx) => `
+        <div class="rrow ${r.place === 1 ? 'first' : ''}">
+          <div class="rp">${r.place ? (MEDALS[r.place - 1] || r.place) : '–'}</div>
+          <div class="avatar" style="background:${esc(r.color)}">${esc(r.emoji)}</div>
+          <div class="rn">${esc(r.name)}</div>
+          <div class="rm">${r.fs ? 'False start 😬' : (r.ms >= 0 ? r.ms + ' ms' : 'No tap')}</div>
+          <div class="rpts">${r.pts ? '+' + r.pts : ''}</div>
+        </div>`).join('');
+      const w = (s.results || []).find(r => r.place === 1);
+      return `<div class="banner">${roundLbl}</div>
+        <div class="banner">${w ? `<span class="gold">${esc(w.emoji)} ${esc(w.name)}</span> was fastest!` : 'Nobody tapped in time!'}</div>
+        <div class="results">${rows}</div>`;
+    }
+    if (s.phase === 'qd-final') {
+      const st = s.standings || [];
+      const rows = st.map((p, idx) => `
+        <div class="rrow ${idx === 0 ? 'first' : ''}">
+          <div class="rp">${MEDALS[idx] || idx + 1}</div>
+          <div class="avatar" style="background:${esc(p.color)}">${esc(p.emoji)}</div>
+          <div class="rn">${esc(p.name)}</div>
+          <div class="rpts">${p.score}</div>
+        </div>`).join('');
+      return `<div class="banner">🏆 ${st[0] ? `<span class="gold">${esc(st[0].emoji)} ${esc(st[0].name)}</span> leads the night!` : 'Game over!'}</div>
+        <div class="results">${rows}</div>
+        <div class="row" style="margin-top:2vh">
+          <button class="btn primary nav" data-nav="qd-again" data-autofocus data-action="startGame" data-arg="quick-draw">Play again</button>
+          <button class="btn nav" data-nav="qd-lobby" data-action="toLobby">Back to lobby</button>
+        </div>`;
+    }
+    return `<div class="center">Get ready…</div>`;
+  },
+
+  phoneRender(P) {
+    const s = P.state;
+    const inp = P.myInput && P.myInput.roundId === s.roundId ? P.myInput : null;
+    if (s.phase === 'qd-wait') {
+      if (inp) {
+        return P.paint('qd-done-' + s.roundId, inp.falseStart
+          ? `<div class="tapzone bad"><div>False start! 😬</div><small>Wait for green next time</small></div>`
+          : `<div class="tapzone done"><div>${Number(inp.reactionMs) || 0} ms</div><small>Nice! Watch the TV</small></div>`);
+      }
+      const painted = P.paint('qd-wait-' + s.roundId,
+        `<div class="tapzone wait" id="tz"><div id="tzt">WAIT…</div><small>Round ${s.round} of ${s.totalRounds} · tap when it turns GREEN</small></div>`);
+      if (painted) {
+        const tz = document.getElementById('tz');
+        let sent = false;
+        const t = setTimeout(() => {
+          tz.className = 'tapzone go';
+          tz.querySelector('#tzt').textContent = 'TAP!';
+          P.vibrate(60);
+        }, Math.max(0, s.goAt - P.serverNow()));
+        P.onCleanup(() => clearTimeout(t));
+        tz.addEventListener('pointerdown', e => {
+          e.preventDefault();
+          if (sent) return;
+          sent = true;
+          const ms = Math.round(P.serverNow() - s.goAt), fs = ms < 0;
+          if (fs) P.vibrate([40, 40, 40]);
+          P.submit({ type: 'tap', reactionMs: fs ? 0 : ms, falseStart: fs });
+        });
+      }
+      return;
+    }
+    if (s.phase === 'qd-results') {
+      const r = (s.results || []).find(x => x.uid === P.uid);
+      const top = r && r.place ? (MEDALS[r.place - 1] || '#' + r.place) : (r && r.fs ? '😬' : '⏱️');
+      return P.paint('qd-res-' + s.roundId, `<div class="pcenter">
+        <div class="huge">${top}</div>
+        <h1>${r && r.pts ? '+' + r.pts + ' points' : 'No points this round'}</h1>
+        <div class="muted">${r && r.ms >= 0 ? r.ms + ' ms' : (r && r.fs ? 'False start' : 'No tap')} · next round soon</div></div>`);
+    }
+    if (s.phase === 'qd-final') {
+      const st = s.standings || [], idx = st.findIndex(x => x.uid === P.uid);
+      return P.paint('qd-final-' + s.roundId, `<div class="pcenter">
+        <div class="huge">${idx >= 0 ? (MEDALS[idx] || '🎉') : '🎉'}</div>
+        <h1>${idx >= 0 ? `You're #${idx + 1}` : 'Game over'}</h1>
+        <div class="muted">${idx >= 0 ? st[idx].score + ' points' : ''}</div>
+        <div class="muted">Look at the TV!</div></div>`);
+    }
+    P.paint('qd-other', `<div class="pcenter"><div class="huge">🤠</div><h1>Get ready…</h1></div>`);
+  }
+};
+
+const GAMES = { 'quick-draw': QuickDraw };
+const GAME_LIST = [QuickDraw];
+
+/* =====================================================================
+   LANDING
+   ===================================================================== */
+function Landing(view) {
+  document.body.className = 'landing';
+  Nav.on = true; Nav.onBack = () => Landing(); Nav.onPause = null;
+  actions = {
+    host: () => { Sound.unlock(); Host.start(); },
+    joinView: () => Landing('join'),
+    back: () => Landing(),
+    submitCode: () => {
+      const v = (document.getElementById('codein').value || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+      if (v.length !== 4) return toast('Room codes are 4 letters');
+      location.href = location.pathname + '?room=' + v;
+    }
+  };
+  if (view === 'join') {
+    show(`<h1>📱 Join a game</h1>
+      <div class="muted">Enter the 4-letter code on the TV</div>
+      <input id="codein" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      <button class="btn primary nav" data-nav="go" data-action="submitCode">Join</button>
+      <button class="btn nav" data-nav="back" data-action="back">Back</button>`);
+    const ci = document.getElementById('codein');
+    ci.addEventListener('keydown', e => { if (e.key === 'Enter') actions.submitCode(); });
+    if (!isXbox) ci.focus();
+    return;
+  }
+  show(`<h1>🎉 Game Night</h1>
+    <div class="muted">Party games for the whole family</div>
+    <button class="btn primary nav" data-nav="host" ${isXbox ? 'data-autofocus' : ''} data-action="host">📺 Host on this TV</button>
+    <button class="btn nav" data-nav="join" ${isXbox ? '' : 'data-autofocus'} data-action="joinView">📱 Join with a code</button>
+    <div class="muted" style="font-size:14px">v${VERSION}</div>`);
+}
+
+/* =====================================================================
+   HOST (TV)
+   ===================================================================== */
+const Host = {
+  code: null, ref: null, players: {}, inputs: {}, state: { phase: 'lobby' }, timers: [],
+  modal: null, qrNode: null, heartbeat: null, listeners: [],
+
+  async start() {
+    document.body.className = 'tv';
+    requestWakeLock(); trapBack();
+    Nav.on = true; Nav.onBack = () => this.onBack(); Nav.onPause = () => this.onPause();
+    actions = this.actions();
+    show(`<div class="center"><div style="font-size:5vh">Setting up the room…</div></div>`);
+    try { await signIn(); await this.openRoom(false); }
+    catch (e) {
+      console.error(e);
+      show(`<div class="center"><div style="font-size:4vh">Couldn't set up the room.</div>
+        <div class="muted">${esc(e && e.message)}</div>
+        <button class="btn primary nav" data-action="retry">Try again</button></div>`);
+    }
+  },
+
+  async openRoom(forceNew) {
+    const saved = localStorage.getItem('gn_host_room');
+    if (saved && !forceNew) {
+      const m = (await db.ref(`rooms/${saved}/meta`).get()).val();
+      if (m && m.hostUid === uid) return this.attach(saved);
+    }
+    if (saved) { try { await db.ref(`rooms/${saved}`).remove(); } catch (e) {} }
+    for (let i = 0; i < 30; i++) {
+      const code = Array.from({ length: 4 }, () => ROOM_CHARS[randInt(0, ROOM_CHARS.length - 1)]).join('');
+      const m = (await db.ref(`rooms/${code}/meta`).get()).val();
+      if (m) {
+        if (serverNow() - (m.lastActiveAt || 0) <= STALE_MS) continue; // in use
+        try { await db.ref(`rooms/${code}`).remove(); } catch (e) { continue; }
+      }
+      try {
+        await db.ref(`rooms/${code}`).set({
+          meta: { hostUid: uid, createdAt: TS(), lastActiveAt: TS(), status: 'lobby' },
+          state: { phase: 'lobby', activeGame: '', round: 0 }
+        });
+      } catch (e) { continue; }
+      localStorage.setItem('gn_host_room', code);
+      return this.attach(code);
+    }
+    throw new Error('No free room code found');
+  },
+
+  attach(code) {
+    this.detach();
+    this.code = code; this.ref = db.ref(`rooms/${code}`);
+    this.players = {}; this.inputs = {}; this.qrNode = null; this.modal = null;
+    this.replaceState({ phase: 'lobby', activeGame: '', round: 0 });
+    this.ref.child('inputs').remove();
+    this.touch();
+    const pRef = this.ref.child('players'), iRef = this.ref.child('inputs');
+    pRef.on('value', s => {
+      const prev = this.players;
+      this.players = s.val() || {};
+      for (const k in this.players) {
+        if (!this.players[k] || !this.players[k].name) this.ref.child('players/' + k).remove(); // ghost cleanup
+      }
+      if (this.state.phase === 'lobby' && Object.keys(this.players).some(k => !prev[k] && this.players[k].name)) Sound.play('join');
+      this.render();
+      this.gameCall('hostOnInputs');
+    });
+    iRef.on('value', s => {
+      this.inputs = s.val() || {};
+      this.gameCall('hostOnInputs');
+      if (this.state.activeGame) this.render();
+    });
+    this.listeners = [pRef, iRef];
+    this.heartbeat = setInterval(() => this.touch(), 4 * 60 * 1000);
+    this.render();
+  },
+
+  detach() {
+    this.listeners.forEach(r => r.off()); this.listeners = [];
+    clearInterval(this.heartbeat); this.clearTimers();
+  },
+
+  // --- API for games ---
+  serverNow,
+  touch() { if (this.ref) this.ref.child('meta/lastActiveAt').set(TS()); },
+  namedPlayers() {
+    return Object.entries(this.players).filter(([k, p]) => p && p.name).map(([k, p]) => Object.assign({ uid: k }, p));
+  },
+  connectedPlayers() { return this.namedPlayers().filter(p => p.connected !== false); },
+  setState(patch) { this.replaceState(Object.assign({}, this.state, patch)); },
+  replaceState(st) {
+    this.state = st;
+    const clean = JSON.parse(JSON.stringify(st, (k, v) => v === undefined ? null : v));
+    this.ref.child('state').set(clean);
+    this.render();
+  },
+  clearInputs() { this.inputs = {}; return this.ref.child('inputs').remove(); },
+  addScores(map) {
+    const upd = {};
+    for (const [u, pts] of Object.entries(map)) {
+      if (!this.players[u] || !this.players[u].name || !pts) continue;
+      upd[`players/${u}/score`] = (this.players[u].score || 0) + pts;
+    }
+    if (Object.keys(upd).length) this.ref.update(upd);
+  },
+  later(fn, ms) {
+    const t = setTimeout(() => { this.timers = this.timers.filter(x => x !== t); fn(); }, Math.max(0, ms));
+    this.timers.push(t);
+    return t;
+  },
+  clearTimers() { this.timers.forEach(clearTimeout); this.timers = []; },
+  game() { return GAMES[this.state.activeGame]; },
+  gameCall(fn) { const g = this.game(); if (g && g[fn] && !this.state.paused) g[fn](this); },
+
+  // --- flow ---
+  startGame(id) {
+    const g = GAMES[id];
+    if (!g) return;
+    if (this.connectedPlayers().length < (g.minPlayers || 1)) return toast(`Need at least ${g.minPlayers || 1} player to start`);
+    this.clearTimers(); this.modal = null;
+    this.state = { phase: 'starting', activeGame: id, round: 0, paused: false };
+    this.touch();
+    g.hostStart(this);
+  },
+  toLobby() {
+    this.clearTimers(); this.modal = null; this.clearInputs();
+    this.replaceState({ phase: 'lobby', activeGame: '', round: 0 });
+    this.touch();
+  },
+  onBack() {
+    if (this.modal) {
+      if (this.modal.type === 'pause') this.resume(); else { this.modal = null; this.render(); }
+    } else if (this.state.activeGame) this.onPause();
+  },
+  onPause() {
+    if (!this.state.activeGame) return;
+    if (this.modal && this.modal.type === 'pause') return this.resume();
+    if (this.state.phase && this.state.phase.endsWith('final')) return;
+    this.clearTimers();
+    this.modal = { type: 'pause' };
+    this.setState({ paused: true });
+  },
+  resume() {
+    this.modal = null;
+    this.setState({ paused: false });
+    const g = this.game();
+    if (g && g.hostResume) g.hostResume(this);
+  },
+
+  actions() {
+    return {
+      retry: () => this.start(),
+      startGame: id => this.startGame(id),
+      toLobby: () => this.toLobby(),
+      resume: () => this.resume(),
+      endGame: () => this.toLobby(),
+      closeModal: () => { this.modal = null; this.render(); },
+      askRemove: u => { this.modal = { type: 'remove', uid: u }; this.render(); },
+      confirmRemove: u => {
+        this.ref.child('players/' + u).remove();
+        this.ref.child('inputs/' + u).remove();
+        this.modal = null; this.render();
+      },
+      resetScores: () => {
+        const upd = {};
+        this.namedPlayers().forEach(p => { upd[`players/${p.uid}/score`] = 0; });
+        if (Object.keys(upd).length) this.ref.update(upd);
+        toast('Scores reset');
+      },
+      askNewRoom: () => { this.modal = { type: 'newroom' }; this.render(); },
+      confirmNewRoom: async () => {
+        this.modal = null;
+        show(`<div class="center"><div style="font-size:5vh">Making a new room…</div></div>`);
+        try { await this.openRoom(true); } catch (e) { toast('Could not make a new room'); this.render(); }
+      }
+    };
+  },
+
+  // --- rendering ---
+  joinUrl() { return location.origin + location.pathname + '?room=' + this.code; },
+
+  render() {
+    if (!this.ref) return;
+    const g = this.game();
+    let body;
+    if (!g || this.state.phase === 'lobby') body = this.lobbyHtml();
+    else {
+      body = `<div class="game-wrap">
+        <div class="topbar"><span class="gt">${g.emoji} ${esc(g.name)}</span><span>Room ${esc(this.code)}</span>
+        <span class="sp"></span><span><span class="kb b">B</span>Pause</span></div>
+        ${g.hostRender(this)}</div>`;
+    }
+    app.innerHTML = body + this.modalHtml();
+    if (!g || this.state.phase === 'lobby') this.mountQR();
+    Nav.refresh();
+  },
+
+  lobbyHtml() {
+    const ps = this.namedPlayers().sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+    const tiles = ps.length ? ps.map(p => `
+      <button class="ptile nav ${p.connected === false ? 'off' : ''}" data-nav="p-${esc(p.uid)}" data-action="askRemove" data-arg="${esc(p.uid)}">
+        <div class="avatar" style="background:${esc(p.color || '#888')}">${esc(p.emoji || '🙂')}</div>
+        <div style="text-align:left"><div class="pname">${esc(p.name)}</div><div class="pscore">${p.score || 0} pts</div></div>
+      </button>`).join('')
+      : `<div class="empty">Waiting for players… point your phone camera at the QR code.</div>`;
+    const cards = GAME_LIST.map((g, i) => `
+      <button class="card nav" data-nav="g-${g.id}" ${i === 0 ? 'data-autofocus' : ''} data-action="startGame" data-arg="${g.id}">
+        <div class="ce">${g.emoji}</div><div class="ct">${esc(g.name)}</div><div class="cd">${esc(g.blurb)}</div>
+      </button>`).join('');
+    const short = (location.host + location.pathname).replace(/index\.html$/, '');
+    return `<div class="lobby">
+      <div class="lobby-left">
+        <div class="label">Scan to join</div>
+        <div class="qr" id="qr"></div>
+        <div class="label">Room code</div>
+        <div class="code">${esc(this.code)}</div>
+        <div class="url">or go to ${esc(short)}</div>
+      </div>
+      <div class="lobby-right">
+        <h2>Players (${ps.length})</h2>
+        <div class="players">${tiles}</div>
+        <h2>Games</h2>
+        <div class="games">${cards}</div>
+        <div class="row">
+          <button class="btn nav" data-nav="reset" data-action="resetScores">Reset scores</button>
+          <button class="btn nav" data-nav="newroom" data-action="askNewRoom">New room code</button>
+        </div>
+      </div></div>
+      <div class="hints"><span><span class="kb a">A</span>Select</span><span><span class="kb b">B</span>Back / Pause</span><span>Select a player to remove them</span></div>`;
+  },
+
+  modalHtml() {
+    const m = this.modal;
+    if (!m) return '';
+    if (m.type === 'pause') return `<div class="overlay"><div class="modal"><h2>⏸ Paused</h2>
+      <div class="btns"><button class="btn primary nav" data-nav="m-resume" data-autofocus data-action="resume">Resume</button>
+      <button class="btn nav" data-nav="m-end" data-action="endGame">End game</button></div></div></div>`;
+    if (m.type === 'remove') {
+      const p = this.players[m.uid] || {};
+      return `<div class="overlay"><div class="modal"><h2>Remove ${esc(p.emoji)} ${esc(p.name)}?</h2>
+        <div class="btns"><button class="btn nav" data-nav="m-cancel" data-autofocus data-action="closeModal">Cancel</button>
+        <button class="btn danger nav" data-nav="m-remove" data-action="confirmRemove" data-arg="${esc(m.uid)}">Remove</button></div></div></div>`;
+    }
+    if (m.type === 'newroom') return `<div class="overlay"><div class="modal"><h2>Make a new room code?</h2>
+      <div class="muted">Everyone will need to scan again.</div>
+      <div class="btns"><button class="btn nav" data-nav="m-cancel" data-autofocus data-action="closeModal">Cancel</button>
+      <button class="btn primary nav" data-nav="m-new" data-action="confirmNewRoom">New code</button></div></div></div>`;
+    return '';
+  },
+
+  mountQR() {
+    const slot = document.getElementById('qr');
+    if (!slot) return;
+    if (!this.qrNode) {
+      const d = document.createElement('div');
+      d.style.width = '100%'; d.style.height = '100%';
+      try {
+        new QRCode(d, { text: this.joinUrl(), width: 512, height: 512, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+      } catch (e) {
+        d.style.cssText = 'color:#000;display:flex;align-items:center;justify-content:center;text-align:center;height:100%';
+        d.textContent = 'QR unavailable — use the code below';
+      }
+      this.qrNode = d;
+    }
+    slot.appendChild(this.qrNode);
+  }
+};
+
+/* =====================================================================
+   PHONE (player)
+   ===================================================================== */
+const Phone = {
+  code: null, ref: null, me: null, state: null, myInput: null, joined: false,
+  renderKey: '', cleanups: [], sel: {}, connRef: null, listeners: [], gone: false,
+
+  async start(rawCode) {
+    document.body.className = 'phone';
+    Nav.on = false;
+    this.code = String(rawCode).toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+    actions = this.actions();
+    this.paint('loading', `<div class="pcenter"><div class="huge">🎉</div><h1>Connecting…</h1></div>`);
+    try { await signIn(); } catch (e) { return this.fatal('Could not connect. Check your internet and try again.'); }
+    this.ref = db.ref(`rooms/${this.code}`);
+    let meta;
+    try { meta = (await this.ref.child('meta').get()).val(); } catch (e) { meta = null; }
+    if (!meta || !meta.hostUid) return this.fatal(`Room ${esc(this.code)} wasn't found. Check the code on the TV.`);
+    const mine = (await this.ref.child(`players/${uid}`).get()).val();
+    if (mine && mine.name) this.enter();
+    else this.joinForm(mine);
+  },
+
+  get uid() { return uid; },
+  serverNow,
+  vibrate(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} },
+  paint(key, html) {
+    if (key === this.renderKey) return false;
+    this.renderKey = key;
+    this.cleanups.forEach(f => { try { f(); } catch (e) {} });
+    this.cleanups = [];
+    show(html);
+    return true;
+  },
+  onCleanup(f) { this.cleanups.push(f); },
+  submit(data) {
+    return this.ref.child(`inputs/${uid}`).set(Object.assign({}, data, { roundId: (this.state && this.state.roundId) || '', at: TS() }));
+  },
+
+  fatal(msg) {
+    this.renderKey = '';
+    this.paint('fatal-' + msg, `<div class="pcenter"><div class="huge">😕</div><h1>${msg}</h1>
+      <button class="btn primary" data-action="enterCode">Enter a code</button></div>`);
+  },
+
+  joinForm(existing) {
+    const editing = !!(this.me && this.me.name);
+    const base = this.me || {};
+    this.sel = {
+      emoji: base.emoji || localStorage.getItem('gn_emoji') || EMOJIS[randInt(0, EMOJIS.length - 1)],
+      color: base.color || localStorage.getItem('gn_color') || COLORS[randInt(0, COLORS.length - 1)],
+      existing: !!existing || editing
+    };
+    const name = base.name || localStorage.getItem('gn_name') || '';
+    this.renderKey = 'form';
+    this.cleanups.forEach(f => { try { f(); } catch (e) {} }); this.cleanups = [];
+    show(`<h1>${editing ? 'Edit your player' : 'Join room ' + esc(this.code)}</h1>
+      <div class="field"><div class="lbl">Your name</div>
+        <input type="text" id="nm" maxlength="16" autocomplete="off" value="${esc(name)}" placeholder="Name"></div>
+      <div class="field"><div class="lbl">Pick an emoji</div><div class="emojis">
+        ${EMOJIS.map(e => `<button class="${e === this.sel.emoji ? 'sel' : ''}" data-action="pickEmoji" data-arg="${e}">${e}</button>`).join('')}
+      </div></div>
+      <div class="field"><div class="lbl">Pick a color</div><div class="colors">
+        ${COLORS.map(c => `<button class="${c === this.sel.color ? 'sel' : ''}" style="background:${c}" data-action="pickColor" data-arg="${c}"></button>`).join('')}
+      </div></div>
+      <button class="btn primary" data-action="join">${editing ? 'Save' : "Let's play!"}</button>`);
+  },
+
+  async join() {
+    const name = (document.getElementById('nm').value || '').trim().replace(/\s+/g, ' ').slice(0, 16);
+    if (!name) return toast('Type your name first');
+    localStorage.setItem('gn_name', name);
+    localStorage.setItem('gn_emoji', this.sel.emoji);
+    localStorage.setItem('gn_color', this.sel.color);
+    Sound.unlock(); requestWakeLock();
+    const pref = this.ref.child(`players/${uid}`);
+    try {
+      if (this.sel.existing) await pref.update({ name, emoji: this.sel.emoji, color: this.sel.color, connected: true });
+      else await pref.set({ name, emoji: this.sel.emoji, color: this.sel.color, score: 0, connected: true, joinedAt: TS() });
+    } catch (e) {
+      console.error(e);
+      return toast("Couldn't join. Is the TV still on this room?");
+    }
+    if (this.joined) { this.renderKey = ''; this.render(); }
+    else this.enter();
+  },
+
+  enter() {
+    this.joined = true; this.gone = false;
+    requestWakeLock();
+    const connected = this.ref.child(`players/${uid}/connected`);
+    this.connRef = db.ref('.info/connected');
+    this.connRef.on('value', s => {
+      if (s.val() === true && !this.gone) { connected.onDisconnect().set(false); connected.set(true); }
+    });
+    const meRef = this.ref.child(`players/${uid}`), stRef = this.ref.child('state'),
+      inRef = this.ref.child(`inputs/${uid}`), metaRef = this.ref.child('meta');
+    meRef.on('value', s => {
+      this.me = s.val();
+      if (!this.me || !this.me.name) return this.leave('removed');
+      this.render();
+    });
+    stRef.on('value', s => { this.state = s.val(); this.render(); });
+    inRef.on('value', s => { this.myInput = s.val(); this.render(); });
+    metaRef.on('value', s => { if (!s.val()) this.leave('ended'); });
+    this.listeners = [meRef, stRef, inRef, metaRef];
+  },
+
+  leave(why) {
+    if (this.gone) return;
+    this.gone = true; this.joined = false;
+    try { this.ref.child(`players/${uid}/connected`).onDisconnect().cancel(); } catch (e) {}
+    if (this.connRef) this.connRef.off();
+    this.listeners.forEach(r => r.off()); this.listeners = [];
+    this.me = null;
+    this.renderKey = '';
+    if (why === 'removed') this.paint('removed', `<div class="pcenter"><div class="huge">👋</div>
+      <h1>You were removed from the game</h1><button class="btn primary" data-action="rejoin">Join again</button></div>`);
+    else this.paint('ended', `<div class="pcenter"><div class="huge">🌙</div>
+      <h1>This room has closed</h1><div class="muted">Scan the new QR code on the TV.</div>
+      <button class="btn primary" data-action="enterCode">Enter a code</button></div>`);
+  },
+
+  render() {
+    if (!this.joined || !this.me || !this.state) return;
+    if (this.renderKey === 'form') return; // don't interrupt editing
+    const s = this.state, g = GAMES[s.activeGame];
+    if (s.paused) return this.paint('paused', `<div class="pcenter"><div class="huge">⏸</div><h1>Paused</h1><div class="muted">Wait for the TV</div></div>`);
+    if (!g || s.phase === 'lobby') {
+      const me = this.me;
+      return this.paint(`lobby|${me.name}|${me.emoji}|${me.color}|${me.score || 0}`, `<div class="pcenter">
+        <div class="bigav" style="background:${esc(me.color)}">${esc(me.emoji)}</div>
+        <h1>${esc(me.name)}</h1>
+        <div style="font-size:22px;font-weight:800">You're in! 🎉</div>
+        <div class="muted">Look at the TV. The game starts soon.</div>
+        <div class="muted">${me.score || 0} points</div>
+        <button class="small-link" data-action="edit">Change name or emoji</button></div>`);
+    }
+    g.phoneRender(this);
+  },
+
+  actions() {
+    return {
+      pickEmoji: (v, el) => { this.sel.emoji = v; el.parentNode.querySelectorAll('.sel').forEach(x => x.classList.remove('sel')); el.classList.add('sel'); },
+      pickColor: (v, el) => { this.sel.color = v; el.parentNode.querySelectorAll('.sel').forEach(x => x.classList.remove('sel')); el.classList.add('sel'); },
+      join: () => this.join(),
+      edit: () => this.joinForm(this.me),
+      rejoin: () => { location.reload(); },
+      enterCode: () => { location.href = location.pathname; }
+    };
+  }
+};
+
+/* =====================================================================
+   BOOT
+   ===================================================================== */
+(function boot() {
+  if (typeof firebase === 'undefined') {
+    app.innerHTML = `<div class="center" style="padding:24px">Couldn't load. Check your internet connection and refresh.</div>`;
+    return;
+  }
+  initFirebase();
+  Nav.init();
+  const room = new URLSearchParams(location.search).get('room');
+  if (room) Phone.start(room);
+  else Landing();
+})();
+</script>
+</body>
+</html>
