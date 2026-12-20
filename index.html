@@ -120,6 +120,19 @@ body.tv #app{position:fixed;inset:0;padding:5vh 5vw;display:flex;flex-direction:
 .bigtopic{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;text-align:center}
 .bigtopic .e{font-size:20vh;line-height:1}.bigtopic .n{font-size:7vh;font-weight:900}
 
+/* Who Said It TV */
+.wsprompt{font-size:6vh;font-weight:900;text-align:center;margin:3vh 4vw;line-height:1.2}
+.wsprompt.small{font-size:3.4vh;margin:1vh 2vw 2vh}
+.wsgrid{display:grid;grid-template-columns:1fr 1fr;gap:1.6vh;flex:1;align-content:start;min-height:0}
+.wscard{background:var(--panel);border-radius:2vh;padding:1.6vh 2.2vh;font-size:3vh;font-weight:700;display:flex;gap:1.6vh;align-items:flex-start}
+.wscard .num{background:var(--accent);color:#231a00;border-radius:50%;min-width:4.4vh;height:4.4vh;display:flex;align-items:center;justify-content:center;font-weight:900;flex:none}
+.wsgrid.many .wscard{font-size:2.4vh;padding:1.1vh 1.8vh}
+.wsreveal{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;text-align:center}
+.wsreveal .quote{font-size:6vh;font-weight:900;max-width:80vw;line-height:1.2}
+.wsreveal .who{display:flex;align-items:center;gap:2vh;font-size:5vh;font-weight:900}
+.wsreveal .who .avatar{width:10vh;height:10vh;font-size:6vh}
+.wsreveal .got{font-size:3vh;color:var(--muted)}
+
 /* ---------- Phone ---------- */
 body.phone{overflow:auto;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:manipulation;font-size:18px}
 body.phone #app{min-height:100%;max-width:520px;margin:0 auto;padding:24px 20px calc(24px + env(safe-area-inset-bottom))}
@@ -158,6 +171,15 @@ body.phone #app{min-height:100%;max-width:520px;margin:0 auto;padding:24px 20px 
   align-items:center;gap:14px;padding:14px 18px;cursor:pointer;text-align:left}
 .pcat .e{font-size:40px}
 .pcat.sel{background:var(--accent);color:#231a00}
+.phone textarea{width:100%;font:inherit;font-size:20px;padding:14px 16px;border-radius:14px;border:3px solid var(--panel2);background:var(--panel);color:#fff;outline:none;min-height:120px;resize:none}
+.phone textarea:focus{border-color:var(--accent)}
+.wsrow{background:var(--panel);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.wsrow .t{font-weight:800;font-size:18px}
+.wsrow .t b{color:var(--accent)}
+.faces{display:flex;flex-wrap:wrap;gap:8px}
+.face{border:3px solid transparent;border-radius:99px;padding:4px 10px 4px 4px;display:flex;align-items:center;gap:6px;background:var(--panel2);color:#fff;font-weight:700;font-size:15px;cursor:pointer}
+.face .fa{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px}
+.face.sel{border-color:#fff;background:var(--accent);color:#231a00}
 </style>
 </head>
 <body>
@@ -541,7 +563,7 @@ const FIREBASE_CONFIG = {
   appId: "1:236361412854:web:11e12db36385e4c3a93cd7"
 };
 
-const VERSION = '0.2.1';
+const VERSION = '0.3';
 const STALE_MS = 24 * 60 * 60 * 1000;
 const ROOM_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 const EMOJIS = ['🦊','🐼','🐸','🐙','🦄','🐯','🐵','🐧','🦖','🐝','🐢','🦁','🐨','🦉','🐳','🍕','🌮','🍩','🚀','👾','⚡','🎸','🏀','🌈'];
@@ -1250,8 +1272,344 @@ const BuzzerBlitz = {
 };
 const H_now = () => serverNow();
 
-const GAMES = { 'quick-draw': QuickDraw, 'buzzer-blitz': BuzzerBlitz };
-const GAME_LIST = [BuzzerBlitz, QuickDraw];
+/* ---------------- WHO SAID IT? ---------------- */
+// PG-13, cheeky and snarky. Add prompts by adding lines (keep the order of existing ones).
+const WSI_PROMPTS = [
+  'My weirdest irrational fear is…',
+  'If I had to eat only one food for a whole month, it would be…',
+  'The worst haircut or outfit I have ever had was…',
+  'My secret useless talent is…',
+  'If I won $100 today, the first thing I would buy is…',
+  'The movie I could watch 100 times and never get tired of is…',
+  'My most embarrassing moment at school or work was…',
+  'One chore I would pay someone to do forever is…',
+  'My best vacation memory is…',
+  'If I were a villain, my goofy superpower would be…',
+  'The strangest thing in my bedroom or backpack right now is…',
+  'A song I sing way too loudly when I am alone is…',
+  'My go-to midnight snack is…',
+  'The animal I am most like in real life is…',
+  'Something I believed for way too long as a kid was…',
+  'If I could teleport anywhere for 10 minutes right now, I would go to…',
+  'The fictional character I want on my team in a zombie apocalypse is…',
+  'A trend or hobby I used to be obsessed with is…',
+  'My most controversial food opinion is…',
+  'The one thing I always forget to pack on a trip is…',
+  'The best excuse I have ever used to get out of something was…',
+  'If I could choose what my farts smell like, they would smell like…',
+  'The absolute worst place to let one rip would be…',
+  'If this family had a reality show, it would be called…',
+  'The family member most likely to survive a zombie apocalypse is… because…',
+  'My villain origin story started the day…',
+  'The weirdest thing I have ever eaten is…',
+  'If I were a kitchen appliance, I would be a ___ because…',
+  'The title of my autobiography would be…',
+  'The most useless thing I own is…',
+  'If my pet (real or imaginary) could talk, the first thing it would say is…',
+  'If I ran the house for one day, my first new rule would be…',
+  'My worst cooking disaster was…',
+  'A smell I secretly love is…',
+  'A terrible name for a restaurant would be…',
+  'My favorite thing to do on the toilet is…',
+  'The worst gift I have ever received was…',
+  'If I could ban one word forever, it would be…',
+  'The most dramatic thing I have ever cried about was…',
+  'A sound that should be illegal is…'
+];
+
+const WhoSaidIt = {
+  id: 'who-said-it', name: 'Who Said It?', emoji: '🕵️', minPlayers: 3,
+  blurb: 'Everyone answers a cheeky prompt. Then guess who wrote what!',
+  ROUNDS: 3, MAX_LEN: 80, REVEAL_STEP_MS: 4500, SCORES_MS: 8000,
+  writeMs(n) { return n >= 7 ? 75000 : 60000; },
+  matchMs(n) { return n >= 7 ? 75000 : 50000; },
+  clean(t) { return String(t || '').replace(/\s+/g, ' ').trim().slice(0, this.MAX_LEN); },
+
+  used() { try { return new Set(JSON.parse(localStorage.getItem('gn_wsi_used') || '[]')); } catch (e) { return new Set(); } },
+  pickPrompt(H) {
+    let used = this.used();
+    let pool = WSI_PROMPTS.map((p, i) => i).filter(i => !used.has(i) && !H.wsi.avoid.has(i));
+    if (!pool.length) { used = new Set(); pool = WSI_PROMPTS.map((p, i) => i).filter(i => !H.wsi.avoid.has(i)); }
+    const i = pool[randInt(0, pool.length - 1)];
+    used.add(i); H.wsi.avoid.add(i);
+    try { localStorage.setItem('gn_wsi_used', JSON.stringify([...used])); } catch (e) {}
+    return i;
+  },
+
+  // --- host flow ---
+  hostStart(H) {
+    H.wsi = { avoid: new Set(), authors: [], gained: {} };
+    H.state.round = 0;
+    this.startRound(H);
+  },
+
+  startRound(H) {
+    const round = (H.state.round || 0) + 1;
+    if (round > this.ROUNDS) return this.showFinal(H);
+    const pi = this.pickPrompt(H);
+    H.clearInputs();
+    const n = H.connectedPlayers().length, roundId = rid(), endsAt = Math.round(H.serverNow() + this.writeMs(n));
+    H.setState({ phase: 'ws-write', round, totalRounds: this.ROUNDS, roundId, writeId: roundId, prompt: WSI_PROMPTS[pi],
+      endsAt, dur: this.writeMs(n), closing: false, answers: null, cands: null, reveal: null, step: 0, results: null });
+    H.later(() => this.endWrite(H, roundId), endsAt - H.serverNow());
+  },
+
+  hostOnInputs(H) {
+    const s = H.state;
+    if (s.closing) return;
+    const cps = H.connectedPlayers();
+    if (cps.length < 2) return;
+    const id = s.roundId;
+    if (s.phase === 'ws-write') {
+      if (cps.every(p => { const i = H.inputs[p.uid]; return i && i.roundId === id && this.clean(i.text); })) {
+        s.closing = true; H.later(() => this.endWrite(H, id), 800);
+      }
+    } else if (s.phase === 'ws-match') {
+      if (cps.every(p => { const i = H.inputs[p.uid]; return i && i.roundId === id && i.locked; })) {
+        s.closing = true; H.later(() => this.endMatch(H, id), 800);
+      }
+    }
+  },
+
+  endWrite(H, roundId) {
+    const s = H.state;
+    if (s.phase !== 'ws-write' || s.roundId !== roundId) return;
+    const entries = H.namedPlayers().map(p => {
+      const i = H.inputs[p.uid];
+      return { uid: p.uid, text: i && i.roundId === roundId ? this.clean(i.text) : '' };
+    }).filter(e => e.text);
+    if (entries.length < 2) {
+      H.setState({ phase: 'ws-skip', roundId: rid() });
+      H.later(() => { H.state.round = (s.round || 1) - 1; this.startRound(H); }, 4000);
+      return;
+    }
+    const order = shuffle(entries);
+    H.wsi.authors = order.map(e => e.uid);
+    const cands = order.map(e => { const p = H.players[e.uid] || {}; return { uid: e.uid, name: p.name || '?', emoji: p.emoji || '🙂', color: p.color || '#888' }; })
+      .sort((a, b) => a.name.localeCompare(b.name));
+    H.clearInputs();
+    const n = H.connectedPlayers().length, id = rid(), endsAt = Math.round(H.serverNow() + this.matchMs(n));
+    H.setState({ phase: 'ws-match', roundId: id, answers: order.map(e => e.text), cands, endsAt, dur: this.matchMs(n), closing: false });
+    Sound.play('select');
+    H.later(() => this.endMatch(H, id), endsAt - H.serverNow());
+  },
+
+  endMatch(H, roundId) {
+    const s = H.state;
+    if (s.phase !== 'ws-match' || s.roundId !== roundId) return;
+    const authors = H.wsi.authors, answers = s.answers || [];
+    // everyone who made at least one guess counts as a guesser
+    const guessers = H.namedPlayers().filter(p => {
+      const i = H.inputs[p.uid];
+      return i && i.roundId === roundId && i.guesses && Object.keys(i.guesses).some(k => k[0] === 'a');
+    }).map(p => ({ uid: p.uid, g: H.inputs[p.uid].guesses }));
+    const gained = {};
+    const add = (u, pts) => { gained[u] = (gained[u] || 0) + pts; };
+    const reveal = answers.map((text, idx) => {
+      const author = authors[idx], p = H.players[author] || {};
+      const eligible = guessers.filter(g => g.uid !== author);
+      const right = eligible.filter(g => g.g['a' + idx] === author);
+      right.forEach(g => add(g.uid, 250));
+      const stealth = (eligible.length - right.length) * 200;
+      if (stealth) add(author, stealth);
+      return { n: idx + 1, text, uid: author, name: p.name || '?', emoji: p.emoji || '🙂', color: p.color || '#888',
+        right: right.map(g => { const q = H.players[g.uid] || {}; return (q.emoji || '🙂') + ' ' + (q.name || ''); }), stealth };
+    });
+    guessers.forEach(g => {
+      const mine = authors.map((a, idx) => idx).filter(idx => authors[idx] !== g.uid);
+      if (mine.length >= 2 && mine.every(idx => g.g['a' + idx] === authors[idx])) add(g.uid, 500);
+    });
+    H.wsi.gained = gained;
+    H.addScores(gained);
+    H.setState({ phase: 'ws-reveal', roundId: rid(), reveal, step: 0 });
+    this.scheduleStep(H);
+  },
+
+  scheduleStep(H) {
+    const id = H.state.roundId;
+    H.later(() => {
+      const s = H.state;
+      if (s.phase !== 'ws-reveal' || s.roundId !== id) return;
+      if (s.step + 1 < (s.reveal || []).length) { H.setState({ step: s.step + 1 }); this.scheduleStep(H); }
+      else this.showScores(H);
+    }, this.REVEAL_STEP_MS);
+  },
+
+  showScores(H) {
+    const g = H.wsi.gained || {};
+    const results = H.namedPlayers().map(p => ({ uid: p.uid, name: p.name, emoji: p.emoji || '🙂', color: p.color || '#888', pts: g[p.uid] || 0, score: p.score || 0 }))
+      .sort((a, b) => b.score - a.score);
+    H.setState({ phase: 'ws-scores', roundId: rid(), results });
+    Sound.play('win');
+    H.later(() => this.startRound(H), this.SCORES_MS);
+  },
+
+  showFinal(H) {
+    const standings = H.namedPlayers().sort((a, b) => (b.score || 0) - (a.score || 0))
+      .map(p => ({ uid: p.uid, name: p.name, emoji: p.emoji || '🙂', color: p.color || '#888', score: p.score || 0 }));
+    H.setState({ phase: 'ws-final', roundId: rid(), standings });
+    Sound.play('win');
+  },
+
+  pauseOptions(H) { return H.state.phase === 'ws-write' ? [{ label: 'Skip this prompt', arg: 'skip' }] : []; },
+  hostAction(H, arg) {
+    if (arg === 'skip' && H.state.phase === 'ws-write') {
+      H.clearTimers();
+      H.state.round = (H.state.round || 1) - 1;
+      this.startRound(H);
+    } else H.resume();
+  },
+
+  hostResume(H) {
+    const s = H.state;
+    if (!H.wsi) return H.toLobby();
+    if (s.phase === 'ws-write' || s.phase === 'ws-match') {
+      // keep everyone's typing/guesses; restart the clock
+      const endsAt = Math.round(H.serverNow() + s.dur), id = s.roundId;
+      H.setState({ endsAt, closing: false });
+      H.later(() => (s.phase === 'ws-write' ? this.endWrite(H, id) : this.endMatch(H, id)), endsAt - H.serverNow());
+      this.hostOnInputs(H);
+      return;
+    }
+    if (s.phase === 'ws-reveal') return this.scheduleStep(H);
+    if (s.phase === 'ws-scores' || s.phase === 'ws-skip') return this.startRound(H);
+  },
+
+  // --- TV ---
+  chips(H, test) {
+    return `<div class="chips">${H.connectedPlayers().map(p => `<span class="chip">${esc(p.emoji)} ${esc(p.name)} ${test(H.inputs[p.uid]) ? '✓' : '…'}</span>`).join('')}</div>`;
+  },
+  hostRender(H) {
+    const s = H.state, roundLbl = `Round ${s.round} of ${s.totalRounds}`;
+    if (s.phase === 'ws-write') {
+      return `<div class="bbhead">${roundLbl} · write your answer on your phone</div>
+        ${BuzzerBlitz.timerBar(s.endsAt - s.dur, s.endsAt)}
+        <div class="wsreveal"><div class="wsprompt">${esc(s.prompt)}</div>
+        ${this.chips(H, i => i && i.roundId === s.roundId && this.clean(i.text))}</div>`;
+    }
+    if (s.phase === 'ws-skip') {
+      return `<div class="center"><div class="huge">🦗</div><div class="wsprompt">Not enough answers. Let's try another prompt!</div></div>`;
+    }
+    if (s.phase === 'ws-match') {
+      const a = s.answers || [];
+      return `<div class="wsprompt small">${esc(s.prompt)}</div>
+        ${BuzzerBlitz.timerBar(s.endsAt - s.dur, s.endsAt)}
+        <div class="wsgrid ${a.length > 6 ? 'many' : ''}">${a.map((t, i) => `<div class="wscard"><span class="num">${i + 1}</span><span>${esc(t)}</span></div>`).join('')}</div>
+        <div class="hints" style="justify-content:center">Match each answer to a player on your phone</div>
+        ${this.chips(H, i => i && i.roundId === s.roundId && i.locked)}`;
+    }
+    if (s.phase === 'ws-reveal') {
+      const r = (s.reveal || [])[s.step] || {};
+      return `<div class="wsprompt small">${esc(s.prompt)}</div>
+        <div class="wsreveal">
+          <div class="label">Answer ${r.n} of ${(s.reveal || []).length}</div>
+          <div class="quote">"${esc(r.text)}"</div>
+          <div class="who"><div class="avatar" style="background:${esc(r.color)}">${esc(r.emoji)}</div><span>${esc(r.name)}</span></div>
+          <div class="got">${(r.right || []).length ? 'Guessed right: ' + r.right.map(esc).join(' · ') : 'Nobody guessed it! 🥷'}
+          ${r.stealth ? ` · <span style="color:var(--good)">+${r.stealth} sneaky points</span>` : ''}</div>
+        </div>`;
+    }
+    if (s.phase === 'ws-scores') {
+      const rows = (s.results || []).map((r, idx) => `
+        <div class="rrow ${idx === 0 ? 'first' : ''}"><div class="rp">${MEDALS[idx] || idx + 1}</div>
+        <div class="avatar" style="background:${esc(r.color)}">${esc(r.emoji)}</div><div class="rn">${esc(r.name)}</div>
+        <div class="rm">${r.pts ? '+' + r.pts + ' this round' : ''}</div><div class="rpts">${r.score}</div></div>`).join('');
+      return `<div class="banner">Scores after ${roundLbl.toLowerCase()}</div><div class="results">${rows}</div>`;
+    }
+    if (s.phase === 'ws-final') {
+      const st = s.standings || [];
+      return `<div class="banner">🏆 ${st[0] ? `<span class="gold">${esc(st[0].emoji)} ${esc(st[0].name)}</span> wins Who Said It?` : 'Game over!'}</div>
+        ${BuzzerBlitz.standingsHtml(st)}
+        <div class="row" style="margin-top:2vh">
+          <button class="btn primary nav" data-nav="ws-again" data-autofocus data-action="startGame" data-arg="who-said-it">Play again</button>
+          <button class="btn nav" data-nav="ws-lobby" data-action="toLobby">Back to lobby</button></div>`;
+    }
+    return `<div class="center">Get ready…</div>`;
+  },
+
+  // --- phone ---
+  mineKey: 'gn_wsi_mine',
+  phoneRender(P) {
+    const s = P.state;
+    const inp = P.myInput && P.myInput.roundId === s.roundId ? P.myInput : null;
+    if (s.phase === 'ws-write') {
+      if (inp && this.clean(inp.text)) {
+        return P.paint('wsw-done-' + s.roundId, `<div class="pcenter"><div class="huge">✍️</div><h1>Answer sent!</h1>
+          <div class="pq">"${esc(this.clean(inp.text))}"</div><div class="muted">Shh… don't let anyone see. Watch the TV.</div></div>`);
+      }
+      if (P.paint('wsw-' + s.roundId, `<div class="pwrap"><div class="pmeta">Round ${s.round} of ${s.totalRounds}</div>
+          <div class="pq">${esc(s.prompt)}</div>
+          <textarea id="wsin" maxlength="${this.MAX_LEN}" placeholder="Type something clever…"></textarea>
+          <div class="pmeta" id="wscount">0 / ${this.MAX_LEN}</div>
+          <button class="btn primary" id="wssend">Send answer</button>
+          <div class="pmeta">Keep your screen hidden!</div></div>`)) {
+        const ta = document.getElementById('wsin'), cnt = document.getElementById('wscount');
+        const draftKey = 'gn_wsi_draft_' + s.roundId;
+        ta.value = P.draft && P.draft.key === draftKey ? P.draft.text : '';
+        const upd = () => { cnt.textContent = ta.value.length + ' / ' + this.MAX_LEN; P.draft = { key: draftKey, text: ta.value }; };
+        ta.addEventListener('input', upd); upd();
+        document.getElementById('wssend').addEventListener('click', () => {
+          const text = this.clean(ta.value);
+          if (!text) return toast('Type an answer first');
+          try { localStorage.setItem(this.mineKey, JSON.stringify({ writeId: s.writeId, text })); } catch (e) {}
+          P.vibrate(30);
+          P.submit({ type: 'answer', text });
+        });
+      }
+      return;
+    }
+    if (s.phase === 'ws-skip') return P.paint('wss-' + s.roundId, `<div class="pcenter"><div class="huge">🦗</div><h1>New prompt coming…</h1></div>`);
+    if (s.phase === 'ws-match') {
+      if (inp && inp.locked) return P.paint('wsm-done-' + s.roundId, `<div class="pcenter"><div class="huge">🔒</div><h1>Guesses locked!</h1><div class="muted">Watch the TV for the big reveal</div></div>`);
+      let mine = -1;
+      try {
+        const m = JSON.parse(localStorage.getItem(this.mineKey) || 'null');
+        if (m && m.writeId === s.writeId) mine = (s.answers || []).indexOf(m.text);
+      } catch (e) {}
+      const cands = (s.cands || []).filter(c => c.uid !== P.uid);
+      const guesses = Object.assign({}, inp && inp.guesses);
+      const rows = (s.answers || []).map((t, i) => i === mine ? '' : `
+        <div class="wsrow"><div class="t"><b>#${i + 1}</b> ${esc(t)}</div>
+        <div class="faces">${cands.map(c => `<button class="face ${guesses['a' + i] === c.uid ? 'sel' : ''}" data-a="${i}" data-u="${esc(c.uid)}">
+          <span class="fa" style="background:${esc(c.color)}">${esc(c.emoji)}</span>${esc(c.name)}</button>`).join('')}</div></div>`).join('');
+      if (P.paint('wsm-' + s.roundId, `<div class="pwrap"><div class="pq">Who said it?</div>
+          <div class="pmeta">Tap a player for each answer</div>${rows}
+          <button class="btn primary" id="wslock">Lock in my guesses</button></div>`)) {
+        const send = locked => P.submit({ type: 'guess', guesses: Object.keys(guesses).length ? guesses : { none: '' }, locked: !!locked });
+        app.querySelectorAll('.face').forEach(b => b.addEventListener('click', () => {
+          const a = b.dataset.a;
+          guesses['a' + a] = b.dataset.u;
+          app.querySelectorAll(`.face[data-a="${a}"]`).forEach(x => x.classList.toggle('sel', x === b));
+          P.vibrate(15);
+          send(false);
+        }));
+        document.getElementById('wslock').addEventListener('click', () => {
+          const need = (s.answers || []).length - (mine >= 0 ? 1 : 0);
+          const have = Object.keys(guesses).filter(k => k[0] === 'a').length;
+          if (have < need && !confirm(`You've only matched ${have} of ${need}. Lock in anyway?`)) return;
+          send(true);
+        });
+      }
+      return;
+    }
+    if (s.phase === 'ws-reveal') return P.paint('wsr-' + s.roundId, `<div class="pcenter"><div class="huge">👀</div><h1>Big reveal!</h1><div class="muted">Look at the TV</div></div>`);
+    if (s.phase === 'ws-scores') {
+      const r = (s.results || []).find(x => x.uid === P.uid), idx = (s.results || []).indexOf(r);
+      return P.paint('wsc-' + s.roundId, `<div class="pcenter"><div class="huge">${r && r.pts ? '🎉' : '🤷'}</div>
+        <h1>${r && r.pts ? '+' + r.pts + ' this round' : 'No points this round'}</h1>
+        <div class="muted">${r ? `You're #${idx + 1} with ${r.score} points` : ''}</div></div>`);
+    }
+    if (s.phase === 'ws-final') {
+      const st = s.standings || [], idx = st.findIndex(x => x.uid === P.uid);
+      return P.paint('wsf-' + s.roundId, `<div class="pcenter"><div class="huge">${idx >= 0 ? (MEDALS[idx] || '🎉') : '🎉'}</div>
+        <h1>${idx >= 0 ? `You're #${idx + 1}` : 'Game over'}</h1><div class="muted">${idx >= 0 ? st[idx].score + ' points' : ''}</div></div>`);
+    }
+    P.paint('ws-other-' + s.phase, `<div class="pcenter"><div class="huge">🕵️</div><h1>Get ready…</h1></div>`);
+  }
+};
+
+const GAMES = { 'quick-draw': QuickDraw, 'buzzer-blitz': BuzzerBlitz, 'who-said-it': WhoSaidIt };
+const GAME_LIST = [BuzzerBlitz, WhoSaidIt, QuickDraw];
 
 /* =====================================================================
    LANDING
@@ -1404,7 +1762,7 @@ const Host = {
   startGame(id) {
     const g = GAMES[id];
     if (!g) return;
-    if (this.connectedPlayers().length < (g.minPlayers || 1)) return toast(`Need at least ${g.minPlayers || 1} player to start`);
+    if (this.connectedPlayers().length < (g.minPlayers || 1)) return toast(`${g.name} needs at least ${g.minPlayers || 1} player${(g.minPlayers || 1) > 1 ? 's' : ''}`);
     this.clearTimers(); this.modal = null;
     this.state = { phase: 'starting', activeGame: id, round: 0, paused: false };
     this.touch();
@@ -1442,6 +1800,12 @@ const Host = {
       toLobby: () => this.toLobby(),
       resume: () => this.resume(),
       endGame: () => this.toLobby(),
+      gameAction: arg => {
+        const g = this.game();
+        this.modal = null;
+        this.state.paused = false;
+        if (g && g.hostAction) g.hostAction(this, arg); else this.resume();
+      },
       closeModal: () => { this.modal = null; this.render(); },
       askRemove: u => { this.modal = { type: 'remove', uid: u }; this.render(); },
       confirmRemove: u => {
@@ -1520,9 +1884,14 @@ const Host = {
   modalHtml() {
     const m = this.modal;
     if (!m) return '';
-    if (m.type === 'pause') return `<div class="overlay"><div class="modal"><h2>⏸ Paused</h2>
+    if (m.type === 'pause') {
+      const g = this.game();
+      const extra = g && g.pauseOptions ? g.pauseOptions(this) : [];
+      return `<div class="overlay"><div class="modal"><h2>⏸ Paused</h2>
       <div class="btns"><button class="btn primary nav" data-nav="m-resume" data-autofocus data-action="resume">Resume</button>
+      ${extra.map(o => `<button class="btn nav" data-nav="m-${esc(o.arg)}" data-action="gameAction" data-arg="${esc(o.arg)}">${esc(o.label)}</button>`).join('')}
       <button class="btn nav" data-nav="m-end" data-action="endGame">End game</button></div></div></div>`;
+    }
     if (m.type === 'remove') {
       const p = this.players[m.uid] || {};
       return `<div class="overlay"><div class="modal"><h2>Remove ${esc(p.emoji)} ${esc(p.name)}?</h2>
