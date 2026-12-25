@@ -74,6 +74,86 @@ body.tv #app{position:fixed;inset:0;padding:5vh 5vw;display:flex;flex-direction:
 .topbar .gt{font-size:3.4vh;font-weight:900;color:#fff}
 .topbar .sp{flex:1}
 .game-wrap{flex:1;display:flex;flex-direction:column;min-height:0}
+/* ---------- Home screen ---------- */
+.home-bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at 50% 120%,#3a1d6e 0%,#1a1036 45%,#0d0820 100%)}
+.home-bg .blob{position:absolute;border-radius:50%;width:70vh;height:70vh;opacity:.55;animation:drift 26s ease-in-out infinite alternate;animation-delay:var(--t);will-change:transform}
+.home-bg .b1{left:-15vh;top:-20vh;background:radial-gradient(circle,#ff4fd8 0%,#ff4fd800 68%)}
+.home-bg .b2{right:-20vh;top:5vh;background:radial-gradient(circle,#29b6ff 0%,#29b6ff00 68%);animation-duration:31s}
+.home-bg .b3{left:30%;bottom:-35vh;background:radial-gradient(circle,#ffcc33 0%,#ffcc3300 68%);opacity:.35;animation-duration:37s}
+.home-bg .b4{left:55%;top:-30vh;width:55vh;height:55vh;background:radial-gradient(circle,#7b5cff 0%,#7b5cff00 68%);animation-duration:23s}
+@keyframes drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(12vh,8vh) scale(1.15)}100%{transform:translate(-6vh,14vh) scale(.95)}}
+.home-bg .sparkles{position:absolute;inset:-10%;background-image:radial-gradient(#fff 1px,transparent 1.6px),radial-gradient(#ffe9a8 1px,transparent 1.8px);
+  background-size:13vh 13vh,21vh 21vh;background-position:0 0,7vh 9vh;opacity:.35;animation:twinkle 6s ease-in-out infinite alternate,float 60s linear infinite;animation-delay:var(--t)}
+@keyframes twinkle{from{opacity:.15}to{opacity:.45}}
+@keyframes float{from{transform:translateY(0)}to{transform:translateY(-13vh)}}
+.home{flex:1;display:flex;flex-direction:column;min-height:0}
+.home-top{display:flex;align-items:center;gap:2vw;margin:-1vh 0 2vh}
+.logo{font:900 7.2vh/1 "Segoe UI Black","Arial Black",system-ui;display:flex;align-items:center;letter-spacing:.02em;filter:drop-shadow(0 .6vh 0 #0007)}
+.logo b{display:inline-block;color:hsl(var(--h),95%,66%);-webkit-text-stroke:.35vh #1a0f2e;paint-order:stroke fill;
+  animation:wave 2.6s ease-in-out infinite;animation-delay:calc(var(--i) * .12s)}
+.logo .sp{width:2.4vh}
+.logo .dice{font-size:6vh;margin-right:1.5vh;animation:dice 5s ease-in-out infinite;display:inline-block}
+@keyframes wave{0%,60%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-1.4vh) rotate(-4deg)}}
+@keyframes dice{0%,80%,100%{transform:rotate(0)}88%{transform:rotate(200deg) scale(1.15)}95%{transform:rotate(360deg)}}
+.tagline{font-weight:800;color:#d9ccff;font-size:2.4vh;opacity:.9;max-width:30vw}
+.home-top .sp{flex:1}
+.home-main{flex:1;display:flex;gap:3vw;min-height:0}
+.joinpanel{width:34vh;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4vh;text-align:center;padding:3vh 2.5vh;border-radius:3vh;
+  background:linear-gradient(160deg,#ffffff1f,#ffffff08);border:.25vh solid #ffffff2e;box-shadow:0 2vh 5vh #0006,inset 0 .2vh 0 #ffffff30;backdrop-filter:blur(6px)}
+.qrwrap{position:relative;padding:.9vh;border-radius:2.6vh;overflow:hidden}
+.qrwrap::before{content:"";position:absolute;inset:-50%;background:conic-gradient(#ff4fd8,#ffcc33,#2ee59d,#29b6ff,#7b5cff,#ff4fd8);animation:spin 6s linear infinite}
+.qrwrap .qr{position:relative;width:28vh;height:28vh;padding:1.4vh}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ctiles{display:flex;gap:.8vh}
+.ctiles span{display:inline-flex;align-items:center;justify-content:center;width:6.4vh;height:8vh;border-radius:1.4vh;font:900 6vh/1 "Segoe UI Black","Arial Black",system-ui;color:#231a00;
+  background:linear-gradient(#ffe27a,#ffb01f);box-shadow:0 .7vh 0 #a96a00,0 1.2vh 2vh #0006}
+.ctiles.sm span{width:3.6vh;height:4.6vh;font-size:3.4vh;border-radius:.9vh;box-shadow:0 .4vh 0 #a96a00}
+.qrhide{font-size:2vh;margin-top:1vh;background:#ffffff1a}
+.kb.y{background:#ffd23f}
+.joinmini{display:flex;align-items:center;gap:1.5vh;padding:1vh 1.6vh 1vh 1vh;border-radius:2vh;border:.25vh solid #ffffff2e;background:linear-gradient(160deg,#ffffff24,#ffffff0a);cursor:pointer;text-align:left}
+.joinmini .qrs{width:12vh;height:12vh;padding:.7vh;border-radius:1.2vh}
+.joinmini .qrs>div{font-size:1.2vh;overflow:hidden}.joinmini .label{font-size:1.6vh}.joinmini .hint{font-size:1.6vh;color:var(--muted);margin-top:.6vh}
+.home-right{flex:1;display:flex;flex-direction:column;min-height:0;gap:2.4vh;overflow-y:auto;overflow-x:hidden;padding:1vh 2vh 3vh;scroll-behavior:smooth}
+.home-right>*{flex-shrink:0}.home-right .nav{scroll-margin:4vh}
+.shelf h3{margin:0 0 1.4vh;font:900 3vh/1.1 "Segoe UI Black","Arial Black",system-ui;color:#fff;text-shadow:0 .4vh 0 #0006;display:flex;align-items:center;gap:1vh}
+.shelf h3 .count{font-size:2.2vh;background:var(--accent);color:#231a00;border-radius:2vh;padding:.3vh 1.2vh}
+.home .players{display:flex;flex-wrap:wrap;gap:1.6vh;min-height:0}
+.pbub{display:flex;flex-direction:column;align-items:center;gap:.4vh;background:none;border:none;cursor:pointer;padding:.6vh;border-radius:2vh;width:12vh}
+.pbub .pav{position:relative;width:9vh;height:9vh;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:5vh;
+  background:radial-gradient(circle at 35% 30%,#fff8,transparent 45%),var(--pc);box-shadow:0 0 0 .5vh #ffffffcc,0 .8vh 0 .5vh #0005}
+.pbub .pn{font-weight:900;font-size:2.2vh;max-width:12vh;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pbub .ps{font-size:1.7vh;color:var(--muted);font-weight:700}
+.pbub .crown{position:absolute;top:-3vh;font-size:3.6vh;animation:wave 2s ease-in-out infinite}
+.pbub .botb{position:absolute;right:-.8vh;bottom:-.6vh;font-size:2.6vh}
+.pbub.off{opacity:.4;filter:grayscale(.8)}
+.pbub.new .pav{animation:popin .6s cubic-bezier(.3,1.8,.5,1) both}
+@keyframes popin{from{transform:scale(0) rotate(-30deg)}to{transform:scale(1) rotate(0)}}
+.home .games{display:grid;grid-template-columns:repeat(auto-fill,minmax(31vh,1fr));gap:2.4vh}
+.home.mini .games{grid-template-columns:repeat(auto-fill,minmax(29vh,1fr))}
+.gcard{display:flex;flex-direction:column;border:none;border-radius:2.6vh;padding:0;overflow:hidden;cursor:pointer;text-align:left;color:#fff;
+  background:linear-gradient(160deg,var(--c1),#1a1036 85%);box-shadow:0 1.2vh 2.4vh #0007,inset 0 0 0 .25vh #ffffff22;transition:transform .18s cubic-bezier(.3,1.5,.5,1),box-shadow .18s}
+.gthumb{position:relative;aspect-ratio:16/9;overflow:hidden;background:var(--c1)}
+.gthumb svg{width:100%;height:100%;display:block;transition:transform .35s}
+.gthumb .gemo{display:flex;align-items:center;justify-content:center;height:100%;font-size:9vh}
+.gthumb::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,#0009)}
+.gname{position:absolute;left:1.6vh;bottom:1.1vh;right:1.6vh;z-index:1;font:900 3vh/1.05 "Segoe UI Black","Arial Black",system-ui;text-shadow:0 .3vh 0 #000,0 0 1.2vh #000a}
+.ginfo{padding:1.3vh 1.6vh 1.6vh;display:flex;flex-direction:column;gap:1vh;flex:1}
+.gblurb{font-size:1.75vh;line-height:1.3;color:#e6defc;font-weight:600}
+.gtags{display:flex;gap:1vh;margin-top:auto}
+.gtags span{font-size:1.6vh;font-weight:800;background:#0005;border-radius:1.2vh;padding:.35vh 1vh;color:#fff}
+.gcard.nav.focused{transform:translateY(-1vh) scale(1.06);box-shadow:0 0 0 .45vh #fff,0 0 0 1vh var(--c2),0 2vh 5vh var(--c1);z-index:3}
+.gcard.focused .gthumb svg{transform:scale(1.1)}
+.gcard.focused .bob{animation:tbob 1s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.gcard.focused .press{animation:tpress .8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.gcard.focused .shake{animation:tshake .35s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.gcard.focused .spin{animation:spin 2.4s linear infinite;transform-box:fill-box;transform-origin:center}
+.gcard.focused .spin2{animation:tspin2 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes tbob{0%,100%{translate:0 0}50%{translate:0 -6px}}
+@keyframes tpress{0%,100%{scale:1}50%{scale:1.12}}
+@keyframes tshake{0%,100%{rotate:0deg}25%{rotate:-4deg}75%{rotate:4deg}}
+@keyframes tspin2{0%,100%{rotate:-8deg}50%{rotate:8deg}}
+.home .ctrl .btn{background:#ffffff14;border:.2vh solid #ffffff22;font-size:2.2vh}
+.home .hints{margin-top:1.5vh}
 .overlay{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;z-index:50}
 .modal{background:var(--panel);border-radius:3vh;padding:5vh 6vh;text-align:center;display:flex;flex-direction:column;gap:3vh;min-width:40vw}
 .modal h2{font-size:5vh;margin:0}
@@ -715,7 +795,7 @@ const FIREBASE_CONFIG = {
   appId: "1:236361412854:web:11e12db36385e4c3a93cd7"
 };
 
-const VERSION = '1.3';
+const VERSION = '1.4';
 const STALE_MS = 24 * 60 * 60 * 1000;
 const ROOM_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 const EMOJIS = ['🦊','🐼','🐸','🐙','🦄','🐯','🐵','🐧','🦖','🐝','🐢','🦁','🐨','🦉','🐳','🍕','🌮','🍩','🚀','👾','⚡','🎸','🏀','🌈'];
@@ -860,6 +940,7 @@ const Nav = {
     if (a === 'back') { if (this.onBack) this.onBack(); }
     else if (a === 'pause') { if (this.onPause) this.onPause(); }
     else if (a === 'select') { const c = this.current(); if (c) c.click(); }
+    else if (a === 'y') { if (this.onY) this.onY(); }
     else this.move(a);
   },
   init() {
@@ -868,7 +949,7 @@ const Nav = {
       ArrowUp:'up', ArrowDown:'down', ArrowLeft:'left', ArrowRight:'right',
       GamepadDPadUp:'up', GamepadDPadDown:'down', GamepadDPadLeft:'left', GamepadDPadRight:'right',
       GamepadLeftThumbstickUp:'up', GamepadLeftThumbstickDown:'down', GamepadLeftThumbstickLeft:'left', GamepadLeftThumbstickRight:'right',
-      Enter:'select', GamepadA:'select', Escape:'back', GamepadB:'back', BrowserBack:'back', GamepadMenu:'pause'
+      Enter:'select', GamepadA:'select', Escape:'back', GamepadB:'back', BrowserBack:'back', GamepadMenu:'pause', GamepadY:'y', y:'y', Y:'y'
     };
     document.addEventListener('keydown', e => {
       if (!this.on) return;
@@ -884,7 +965,7 @@ const Nav = {
       const el = e.target.closest('.nav');
       if (el && this.on && !el.classList.contains('focused')) this.set(el, false);
     });
-    const btnMap = { 0:'select', 1:'back', 9:'pause', 12:'up', 13:'down', 14:'left', 15:'right' };
+    const btnMap = { 0:'select', 1:'back', 3:'y', 9:'pause', 12:'up', 13:'down', 14:'left', 15:'right' };
     const loop = () => {
       const pads = navigator.getGamepads ? navigator.getGamepads() : [];
       for (const p of pads) {
@@ -5043,6 +5124,160 @@ function gnPad(P, opts) {
   P.onCleanup(() => { clearInterval(iv); clearInterval(tick); P.rawInput({ x: 0, y: 0, b: st.b }); });
 }
 
+/* ---------------- LOBBY THUMBNAILS ----------------
+   Every game gets its own little illustration (SVG, drawn in code so there's nothing to upload).
+   cat: which shelf it sits on in the lobby. c1/c2: the card's glow colors. pl: players. t: rough length. */
+const GAME_META = {
+  'buzzer-blitz': { cat: 'party', c1: '#7b5cff', c2: '#29b6ff', pl: '1+', t: '10 min' },
+  'bluff': { cat: 'party', c1: '#00b3a4', c2: '#7be0c3', pl: '2+', t: '15 min' },
+  'who-said-it': { cat: 'party', c1: '#ff8a1f', c2: '#ffd23f', pl: '3+', t: '15 min' },
+  'odd-one-out': { cat: 'party', c1: '#3aa0ff', c2: '#bfe6ff', pl: '3+', t: '10 min' },
+  'family-poll': { cat: 'party', c1: '#e8344e', c2: '#ffc93c', pl: '3+', t: '20 min' },
+  'pass-bomb': { cat: 'party', c1: '#ff4d1f', c2: '#ffb020', pl: '2+', t: '5 min' },
+  'quick-draw': { cat: 'party', c1: '#ff7a45', c2: '#ffd166', pl: '1+', t: '3 min' },
+  'ghosted': { cat: 'board', c1: '#6c4bd6', c2: '#9ef0ff', pl: '3–6', t: '30 min' },
+  'bonk': { cat: 'board', c1: '#e63946', c2: '#f4b81c', pl: '2+', t: '15 min' },
+  'rock-bumpers': { cat: 'action', c1: '#3b2bd6', c2: '#ff4fd8', pl: '1+', t: '5 min' },
+  'sumo': { cat: 'action', c1: '#c8102e', c2: '#ffd23f', pl: '2+', t: '5 min' },
+  'karts': { cat: 'action', c1: '#22a447', c2: '#ffe14d', pl: '1+', t: '5 min' },
+  'boo-crew': { cat: 'action', c1: '#1f3cff', c2: '#ff6bd5', pl: '1+', t: '5 min' },
+  'noodle-brawl': { cat: 'action', c1: '#00c46a', c2: '#c6ff4d', pl: '1+', t: '5 min' },
+  'gulp-city': { cat: 'action', c1: '#1aa37a', c2: '#7ef0c8', pl: '1+', t: '5 min' }
+};
+const GAME_SHELVES = [['party', '🎉 Party & Trivia'], ['board', '🎲 Board & Mystery'], ['action', '🕹️ Action']];
+
+const THUMBS = (() => {
+  const W = (id, defs, body) => `<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><defs>${defs}</defs>${body}</svg>`;
+  const lg = (id, a, b, x2 = 0, y2 = 1) => `<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+  const rg = (id, a, b) => `<radialGradient id="${id}" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient>`;
+  const rays = (cx, cy, n, col, op) => Array.from({ length: n }, (_, i) => { const a0 = i / n * 6.283, a1 = (i + 0.5) / n * 6.283; return `<path d="M${cx} ${cy}L${cx + Math.cos(a0) * 400} ${cy + Math.sin(a0) * 400}L${cx + Math.cos(a1) * 400} ${cy + Math.sin(a1) * 400}Z" fill="${col}" opacity="${op}"/>`; }).join('');
+  const stars = (n, seed, col) => { let s = seed, o = ''; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let i = 0; i < n; i++) o += `<circle cx="${(r() * 320).toFixed(0)}" cy="${(r() * 180).toFixed(0)}" r="${(0.6 + r() * 1.6).toFixed(1)}" fill="${col}" opacity="${(0.4 + r() * 0.6).toFixed(2)}"/>`; return o; };
+  const eyes = (x, y, s = 1, look = 0) => `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="-7" cy="0" rx="5.5" ry="6.5" fill="#fff"/><ellipse cx="7" cy="0" rx="5.5" ry="6.5" fill="#fff"/><circle cx="${-7 + look}" cy="1" r="3" fill="#1a1030"/><circle cx="${7 + look}" cy="1" r="3" fill="#1a1030"/></g>`;
+  const ghost = (x, y, col, s = 1, look = 2) => `<g transform="translate(${x} ${y}) scale(${s})" class="bob"><path d="M-22 10 V-6 A22 22 0 0 1 22 -6 V22 l-7.3 -7 -7.3 7 -7.4 -7 -7.3 7 -7.3 -7 -7.4 7Z" fill="${col}"/><path d="M-14 -16 A16 16 0 0 1 4 -24" stroke="#fff" stroke-opacity=".45" stroke-width="4" fill="none" stroke-linecap="round"/>${eyes(0, -4, 1, look)}</g>`;
+  const T = {};
+
+  T['buzzer-blitz'] = W('bz', lg('bzA', '#5a2bd6', '#1fa2ff', 1, 1) + rg('bzB', '#ff8a8a', '#d1102b') + lg('bzC', '#3a3a4a', '#16161e'),
+    `<rect width="320" height="180" fill="url(#bzA)"/>${rays(160, 120, 18, '#fff', .07)}
+     <text x="38" y="62" font-size="46" font-weight="900" fill="#fff" opacity=".35" font-family="Arial Black,sans-serif" class="bob">?</text>
+     <text x="262" y="56" font-size="38" font-weight="900" fill="#fff" opacity=".3" font-family="Arial Black,sans-serif" class="bob">?</text>
+     <path d="M64 120 l14 -30 h-10 l12 -26 h16 l-12 22 h12 l-26 34z" fill="#ffe14d"/><path d="M238 128 l12 -26 h-9 l10 -22 h14 l-10 19 h10 l-23 29z" fill="#ffe14d"/>
+     <ellipse cx="160" cy="150" rx="78" ry="18" fill="#0005"/><rect x="92" y="118" width="136" height="32" rx="10" fill="url(#bzC)"/>
+     <ellipse cx="160" cy="118" rx="68" ry="15" fill="#2a2a36"/>
+     <g class="press"><path d="M104 116 A56 46 0 0 1 216 116 Z" fill="url(#bzB)"/><ellipse cx="140" cy="88" rx="16" ry="8" fill="#fff" opacity=".55"/></g>`);
+
+  T['bluff'] = W('bf', lg('bfA', '#0f8f86', '#57d6b8', 1, 1) + lg('bfB', '#fffdf3', '#efe6c8'),
+    `<rect width="320" height="180" fill="url(#bfA)"/>${rays(160, 90, 14, '#fff', .06)}
+     <g transform="rotate(-6 120 95)"><rect x="56" y="38" width="128" height="96" rx="12" fill="#0003" transform="translate(5 6)"/><rect x="56" y="38" width="128" height="96" rx="12" fill="url(#bfB)"/>
+     <rect x="70" y="56" width="98" height="8" rx="4" fill="#c9bfa0"/><rect x="70" y="72" width="60" height="8" rx="4" fill="#c9bfa0"/><rect x="134" y="72" width="34" height="8" rx="4" fill="#ff8a1f"/><rect x="70" y="88" width="84" height="8" rx="4" fill="#c9bfa0"/>
+     <text x="120" y="124" text-anchor="middle" font-size="18" font-weight="900" fill="#0f8f86" font-family="Arial Black,sans-serif">TRUE?</text></g>
+     <g transform="translate(232 92)" class="bob"><circle r="44" fill="#ffd9b0"/><circle cx="-16" cy="-8" r="14" fill="#fff" stroke="#1a1030" stroke-width="5"/><circle cx="16" cy="-8" r="14" fill="#fff" stroke="#1a1030" stroke-width="5"/>
+     <path d="M-2 -8 h4" stroke="#1a1030" stroke-width="5"/><circle cx="-13" cy="-6" r="4" fill="#1a1030"/><circle cx="19" cy="-6" r="4" fill="#1a1030"/>
+     <path d="M-6 -2 Q0 22 8 10 Q4 2 -6 -2Z" fill="#ffb08a"/><path d="M-30 18 Q-16 8 0 16 Q16 8 30 18 Q16 26 0 21 Q-16 26 -30 18Z" fill="#3a2414"/><path d="M-10 31 Q0 36 10 31" stroke="#a3201a" stroke-width="4" fill="none" stroke-linecap="round"/></g>`);
+
+  T['who-said-it'] = W('ws', lg('wsA', '#ff8a1f', '#ffd23f', 1, 1),
+    `<rect width="320" height="180" fill="url(#wsA)"/>${rays(160, 90, 16, '#fff', .08)}
+     <g class="bob"><path d="M30 34 h96 a14 14 0 0 1 14 14 v34 a14 14 0 0 1 -14 14 h-62 l-18 16 v-16 h-16 a14 14 0 0 1 -14 -14 v-34 a14 14 0 0 1 14 -14z" fill="#fff"/><circle cx="62" cy="65" r="6" fill="#ff8a1f"/><circle cx="80" cy="65" r="6" fill="#ff8a1f"/><circle cx="98" cy="65" r="6" fill="#ff8a1f"/></g>
+     <path d="M200 22 h84 a14 14 0 0 1 14 14 v28 a14 14 0 0 1 -14 14 h-12 v14 l-16 -14 h-56 a14 14 0 0 1 -14 -14 v-28 a14 14 0 0 1 14 -14z" fill="#fff" opacity=".9"/><text x="242" y="62" text-anchor="middle" font-size="26" font-weight="900" fill="#e8344e" font-family="Arial Black,sans-serif">LOL</text>
+     <g transform="translate(196 118) rotate(-25)"><circle r="34" fill="#bfe6ff" fill-opacity=".55" stroke="#3a2414" stroke-width="9"/><rect x="-7" y="36" width="14" height="46" rx="6" fill="#3a2414"/><circle cx="-12" cy="-12" r="8" fill="#fff" opacity=".7"/>${eyes(0, 2, 1.2, 3)}</g>`);
+
+  T['odd-one-out'] = W('oo', lg('ooA', '#2f8bff', '#bfe6ff'),
+    `<rect width="320" height="180" fill="url(#ooA)"/><ellipse cx="160" cy="176" rx="220" ry="34" fill="#fff"/>${stars(18, 9, '#fff')}
+     ${[52, 120, 200, 268].map((x, i) => `<g transform="translate(${x} 120)" ${i === 2 ? 'class="bob"' : ''}><ellipse cy="0" rx="30" ry="40" fill="#1d2433"/><ellipse cy="8" rx="20" ry="30" fill="#fff"/><path d="M-6 -12 l6 7 6 -7z" fill="#ff9f1c"/>
+       ${i === 2 ? '<rect x="-22" y="-30" width="18" height="11" rx="4" fill="#111"/><rect x="4" y="-30" width="18" height="11" rx="4" fill="#111"/><path d="M-4 -26 h8" stroke="#111" stroke-width="3"/><text x="0" y="-52" text-anchor="middle" font-size="30" font-weight="900" fill="#ff3d6e" font-family="Arial Black,sans-serif">?</text>' : '<circle cx="-9" cy="-24" r="5" fill="#fff"/><circle cx="9" cy="-24" r="5" fill="#fff"/><circle cx="-8" cy="-23" r="2.6" fill="#111"/><circle cx="10" cy="-23" r="2.6" fill="#111"/>'}
+       <ellipse cx="-10" cy="40" rx="9" ry="4" fill="#ff9f1c"/><ellipse cx="10" cy="40" rx="9" ry="4" fill="#ff9f1c"/></g>`).join('')}`);
+
+  T['family-poll'] = W('fp', lg('fpA', '#b3122e', '#ff5a5f', 1, 1) + lg('fpB', '#2a49c9', '#1a2f8f') + lg('fpC', '#ffe07a', '#f2b21c'),
+    `<rect width="320" height="180" fill="url(#fpA)"/>${rays(160, 0, 20, '#ffd23f', .12)}
+     <rect x="54" y="18" width="212" height="148" rx="14" fill="url(#fpC)"/><rect x="62" y="26" width="196" height="132" rx="9" fill="#13206b"/>
+     ${['PIZZA', 'TACOS', '', ''].map((t, i) => `<rect x="72" y="${34 + i * 30}" width="176" height="24" rx="5" fill="url(#fpB)" stroke="#6b8cff" stroke-width="2"/>
+       ${t ? `<text x="84" y="${51 + i * 30}" font-size="14" font-weight="900" fill="#fff" font-family="Arial Black,sans-serif">${t}</text><text x="236" y="${51 + i * 30}" text-anchor="end" font-size="14" font-weight="900" fill="#ffe07a" font-family="Arial Black,sans-serif">${[42, 27][i]}</text>` : `<circle cx="160" cy="${46 + i * 30}" r="9" fill="#ffe07a"/><text x="160" y="${51 + i * 30}" text-anchor="middle" font-size="12" font-weight="900" fill="#13206b" font-family="Arial Black,sans-serif">${i + 1}</text>`}`).join('')}
+     <g transform="translate(262 120) rotate(8)" class="press"><path d="M-26 -26 L26 26 M26 -26 L-26 26" stroke="#7a0010" stroke-width="22" stroke-linecap="round" transform="translate(3 4)"/><path d="M-26 -26 L26 26 M26 -26 L-26 26" stroke="#ff2a3d" stroke-width="18" stroke-linecap="round"/></g>`);
+
+  T['pass-bomb'] = W('pb', lg('pbA', '#3a0d12', '#b3260f', 1, 1) + rg('pbB', '#5a5a6e', '#111118'),
+    `<rect width="320" height="180" fill="url(#pbA)"/>${rays(170, 100, 16, '#ffb020', .08)}
+     <path d="M30 96 h40 m-14 -14 l14 14 -14 14" stroke="#ffd166" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/>
+     <path d="M290 96 h-40 m14 -14 l-14 14 14 14" stroke="#ffd166" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/>
+     <g class="shake"><circle cx="160" cy="108" r="52" fill="url(#pbB)"/><rect x="148" y="48" width="26" height="16" rx="4" fill="#3a3a48" transform="rotate(20 160 56)"/>
+     <path d="M172 50 Q190 26 214 34" stroke="#c8a165" stroke-width="5" fill="none"/><ellipse cx="140" cy="86" rx="14" ry="9" fill="#fff" opacity=".35"/>
+     <g transform="translate(216 33)"><circle r="12" fill="#ffd166"/><circle r="6" fill="#fff"/>${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<path d="M${Math.cos(i * .785) * 13} ${Math.sin(i * .785) * 13} L${Math.cos(i * .785) * 24} ${Math.sin(i * .785) * 24}" stroke="#ffd166" stroke-width="3" stroke-linecap="round"/>`).join('')}</g>
+     ${eyes(160, 108, 1.5, -2)}<path d="M146 134 Q160 126 174 134" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></g>`);
+
+  T['quick-draw'] = W('qd', lg('qdA', '#ff6a3d', '#ffd166') + lg('qdB', '#2ee59d', '#13b36b'),
+    `<rect width="320" height="180" fill="url(#qdA)"/><circle cx="160" cy="132" r="70" fill="#fff2b8" opacity=".6"/><rect y="140" width="320" height="40" fill="#c96a2b"/>
+     <path d="M34 140 v-46 a8 8 0 0 1 16 0 v46 M50 112 h10 v-16 a6 6 0 0 1 12 0 v24 h-22" fill="#2f7a3d"/><path d="M270 140 v-56 a9 9 0 0 1 18 0 v56 M270 108 h-10 v-12 a6 6 0 0 0 -12 0 v20 h22" fill="#2f7a3d"/>
+     <g class="bob"><rect x="118" y="36" width="84" height="124" rx="14" fill="#1b1b24"/><rect x="125" y="48" width="70" height="100" rx="8" fill="url(#qdB)"/>
+     <text x="160" y="106" text-anchor="middle" font-size="26" font-weight="900" fill="#fff" font-family="Arial Black,sans-serif">TAP!</text>
+     <path d="M108 40 Q160 4 212 40 Q192 34 182 36 Q170 14 160 14 Q150 14 138 36 Q128 34 108 40Z" fill="#7a4a24"/><path d="M134 34 Q160 26 186 34" stroke="#4a2a12" stroke-width="5" fill="none"/></g>
+     <path d="M92 70 l-20 -8 M90 92 h-22 M92 114 l-20 8 M228 70 l20 -8 M230 92 h22 M228 114 l20 8" stroke="#fff" stroke-width="6" stroke-linecap="round"/>`);
+
+  T['ghosted'] = W('gh', lg('ghA', '#1b0f45', '#5a3bb8') + rg('ghM', '#fffbe0', '#f2d98a'),
+    `<rect width="320" height="180" fill="url(#ghA)"/>${stars(30, 4, '#fff')}<circle cx="262" cy="40" r="24" fill="url(#ghM)"/>
+     <path d="M70 180 V96 L104 64 L138 96 V180Z M118 74 V52 h12 v34Z" fill="#120a2e"/><path d="M134 180 V112 h70 v68Z M128 116 L169 82 L210 116Z" fill="#160d38"/>
+     <rect x="92" y="108" width="14" height="18" fill="#ffd166" opacity=".85"/><rect x="152" y="124" width="14" height="18" fill="#ffd166" opacity=".7"/><rect x="176" y="124" width="14" height="18" fill="#9ef0ff" opacity=".7"/>
+     <path d="M0 160 Q80 150 160 162 T320 156 V180 H0Z" fill="#0c0722"/>
+     ${ghost(250, 112, '#e9fbff', 1.25, 3)}<g transform="translate(276 124) rotate(-30)"><circle r="12" fill="#9ef0ff" fill-opacity=".4" stroke="#3a2414" stroke-width="4"/><rect x="-3" y="12" width="6" height="16" rx="3" fill="#3a2414"/></g>
+     <text x="46" y="56" font-size="34" font-weight="900" fill="#9ef0ff" opacity=".8" font-family="Arial Black,sans-serif" class="bob">?</text>`);
+
+  T['bonk'] = W('bk', lg('bkA', '#8a5a34', '#5a3720') + rg('bkB', '#fffdf6', '#e2d6bb') + rg('bkD', '#e0f0ff', '#6fa8e8'),
+    `<rect width="320" height="180" fill="url(#bkA)"/>${[0, 1, 2, 3, 4].map(i => `<rect y="${i * 38 + 30}" width="320" height="2" fill="#3e2414" opacity=".5"/>`).join('')}
+     <ellipse cx="166" cy="98" rx="104" ry="80" fill="#0006"/><circle cx="160" cy="90" r="84" fill="url(#bkB)"/>
+     ${[['#e63946', -2.36], ['#2f7de1', -0.79], ['#f4b81c', 0.79], ['#25a244', 2.36]].map(([c, a]) => `<path d="M160 90 L${160 + Math.cos(a - .45) * 82} ${90 + Math.sin(a - .45) * 82} A82 82 0 0 1 ${160 + Math.cos(a + .45) * 82} ${90 + Math.sin(a + .45) * 82}Z" fill="${c}" opacity=".22"/>`).join('')}
+     ${Array.from({ length: 20 }, (_, i) => { const a = i / 20 * 6.283; return `<circle cx="${(160 + Math.cos(a) * 62).toFixed(1)}" cy="${(90 + Math.sin(a) * 62).toFixed(1)}" r="5.5" fill="#9c937c"/>`; }).join('')}
+     ${[['#e63946', 0], ['#2f7de1', 6], ['#f4b81c', 11], ['#25a244', 15], ['#e63946', 3]].map(([c, i]) => { const a = i / 20 * 6.283, x = 160 + Math.cos(a) * 62, y = 90 + Math.sin(a) * 62; return `<circle cx="${x.toFixed(1)}" cy="${(y - 3).toFixed(1)}" r="9" fill="${c}"/><circle cx="${(x - 3).toFixed(1)}" cy="${(y - 6).toFixed(1)}" r="3" fill="#fff" opacity=".7"/>`; }).join('')}
+     <circle cx="160" cy="90" r="30" fill="#1d1d22"/><rect x="146" y="76" width="28" height="28" rx="6" fill="#fff" class="shake"/><circle cx="153" cy="83" r="3" fill="#111"/><circle cx="160" cy="90" r="3" fill="#111"/><circle cx="167" cy="97" r="3" fill="#111"/>
+     <circle cx="160" cy="90" r="24" fill="url(#bkD)" opacity=".35"/>
+     <text x="238" y="44" font-size="24" font-weight="900" fill="#ff5a36" stroke="#1a0f08" stroke-width="5" paint-order="stroke" font-family="Arial Black,sans-serif" transform="rotate(12 238 44)" class="press">BONK!</text>`);
+
+  T['rock-bumpers'] = W('rb', lg('rbA', '#0b0630', '#2a1680', 1, 1) + rg('rbR', '#a79c95', '#4f4744') + rg('rbG', '#fff', '#ff4fd8'),
+    `<rect width="320" height="180" fill="url(#rbA)"/>${stars(50, 3, '#fff')}<circle cx="60" cy="40" r="60" fill="#ff4fd8" opacity=".12"/>
+     <path d="M210 40 l30 -8 26 18 4 30 -24 22 -34 -6 -12 -28z" fill="url(#rbR)" class="bob"/><circle cx="232" cy="58" r="6" fill="#3a3433"/><circle cx="250" cy="76" r="4" fill="#3a3433"/>
+     <path d="M40 120 l18 -6 14 10 0 18 -16 10 -18 -6 -6 -14z" fill="url(#rbR)"/><path d="M262 140 l12 -4 10 8 -2 12 -12 6 -10 -6z" fill="url(#rbR)"/>
+     <g transform="translate(126 116) rotate(-35)"><path d="M0 -22 L14 16 L0 8 L-14 16Z" fill="#29e0ff"/><path d="M-6 16 L0 34 L6 16" fill="#ffb020"/></g>
+     <g transform="translate(176 92) rotate(140)"><path d="M0 -22 L14 16 L0 8 L-14 16Z" fill="#ff4fd8"/><path d="M-6 16 L0 32 L6 16" fill="#ffb020"/></g>
+     <path d="M132 100 L168 56" stroke="#29e0ff" stroke-width="4" stroke-dasharray="8 8" opacity=".7"/>
+     <g transform="translate(96 54)" class="spin"><path d="M0 -14 L10 0 L0 14 L-10 0Z" fill="url(#rbG)"/></g><circle cx="96" cy="54" r="22" fill="#ff4fd8" opacity=".25"/>`);
+
+  T['sumo'] = W('su', lg('suA', '#b0122a', '#e8344a', 1, 1),
+    `<rect width="320" height="180" fill="url(#suA)"/>${rays(160, 92, 22, '#ffd23f', .14)}
+     <ellipse cx="160" cy="166" rx="150" ry="26" fill="#e2b479"/><ellipse cx="160" cy="166" rx="122" ry="18" fill="none" stroke="#d1b465" stroke-width="7"/>
+     ${[[-1, '#2f7de1', '#f2c29a'], [1, '#e63946', '#d49a6a']].map(([d, belt, skin]) => `<g transform="translate(${160 + d * 46} 104)" class="${d < 0 ? 'bob' : ''}"><circle r="44" fill="${skin}"/><rect x="-44" y="12" width="88" height="15" fill="${belt}" clip-path="circle(44px)"/><path d="M-36 -22 A40 30 0 0 1 36 -22 A44 44 0 0 0 -36 -22Z" fill="#1d1512"/><ellipse cy="-40" rx="10" ry="8" fill="#1d1512"/>
+       <path d="M-18 -12 l10 4 M18 -12 l-10 4" stroke="#1d1512" stroke-width="4" stroke-linecap="round"/><circle cx="-10" cy="-2" r="3.4" fill="#1d1512"/><circle cx="10" cy="-2" r="3.4" fill="#1d1512"/><ellipse cy="10" rx="7" ry="5" fill="#5a1a12"/>
+       <circle cx="-22" cy="4" r="6" fill="#ff7070" opacity=".35"/><circle cx="22" cy="4" r="6" fill="#ff7070" opacity=".35"/><circle cx="${-d * 40}" cy="6" r="11" fill="${skin}" stroke="#5a2d0f" stroke-opacity=".5" stroke-width="2.5"/></g>`).join('')}
+     <g transform="translate(160 66)" class="press"><path d="M0 -26 l7 18 19 -6 -12 15 14 13 -19 -1 -2 19 -7 -18 -7 18 -2 -19 -19 1 14 -13 -12 -15 19 6z" fill="#fff6c8"/></g>`);
+
+  T['karts'] = W('kt', lg('ktA', '#1f8f3e', '#5fd16f'),
+    `<rect width="320" height="180" fill="url(#ktA)"/>${Array.from({ length: 14 }, (_, i) => `<circle cx="${(i * 47) % 320}" cy="${(i * 71) % 180}" r="4" fill="#ffffff" opacity=".12"/>`).join('')}
+     <path d="M-20 150 C80 150 90 40 190 40 S340 90 340 90" stroke="#5c5c66" stroke-width="64" fill="none"/><path d="M-20 150 C80 150 90 40 190 40 S340 90 340 90" stroke="#fff" stroke-width="4" stroke-dasharray="18 16" fill="none" opacity=".75"/>
+     <g transform="translate(248 66) rotate(-6)" class="spin2"><rect x="-17" y="-17" width="34" height="34" rx="6" fill="#ffd23f" stroke="#b8860b" stroke-width="3"/><text y="9" text-anchor="middle" font-size="24" font-weight="900" fill="#fff" stroke="#b8860b" stroke-width="2" font-family="Arial Black,sans-serif">?</text></g>
+     <g transform="translate(122 92) rotate(-38)" class="bob"><rect x="-30" y="-17" width="60" height="34" rx="12" fill="#e63946"/><rect x="-24" y="-24" width="13" height="8" rx="3" fill="#111"/><rect x="11" y="-24" width="13" height="8" rx="3" fill="#111"/><rect x="-24" y="16" width="13" height="8" rx="3" fill="#111"/><rect x="11" y="16" width="13" height="8" rx="3" fill="#111"/>
+     <circle cx="-2" cy="0" r="11" fill="#ffd23f"/><rect x="16" y="-12" width="14" height="24" rx="4" fill="#fff" opacity=".85"/><path d="M-36 -12 h-28 M-38 0 h-36 M-36 12 h-28" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".85"/></g>`);
+
+  T['boo-crew'] = W('bc', lg('bcA', '#0b1360', '#1f3cff', 1, 1),
+    `<rect width="320" height="180" fill="url(#bcA)"/>
+     <path d="M20 20 H300 V160 H20Z M60 60 H140 M180 60 H260 M60 120 H120 M200 120 H260 M160 90 V160" stroke="#5b8cff" stroke-width="10" fill="none" stroke-linecap="round" opacity=".6"/>
+     ${[90, 110, 130, 210, 230].map(x => `<circle cx="${x}" cy="90" r="3.5" fill="#ffd8a8"/>`).join('')}
+     <g transform="translate(172 92)" class="shake"><circle r="22" fill="#ffb347"/><circle cx="-14" cy="-18" r="7" fill="#ffb347"/><circle cx="14" cy="-18" r="7" fill="#ffb347"/><ellipse cy="8" rx="13" ry="10" fill="#fff1dc"/>
+     <circle cx="-7" cy="-4" r="3" fill="#1a1030"/><circle cx="7" cy="-4" r="3" fill="#1a1030"/><ellipse cy="4" rx="3" ry="2" fill="#ff7aa8"/><path d="M-4 12 h8" stroke="#fff" stroke-width="3"/></g>
+     ${ghost(72, 96, '#ff6bd5', 1, 3)}${ghost(262, 92, '#29e0ff', 1, -3)}${ghost(178, 40, '#ffe14d', .9, 0)}`);
+
+  T['noodle-brawl'] = W('nb', lg('nbA', '#06372e', '#0b6b55', 1, 1),
+    `<rect width="320" height="180" fill="url(#nbA)"/>${Array.from({ length: 22 }, (_, i) => `<circle cx="${(i * 61) % 320}" cy="${(i * 37 + 11) % 180}" r="${3 + (i % 3)}" fill="${['#ffe14d', '#ff6bd5', '#29e0ff'][i % 3]}" opacity=".85"/>`).join('')}
+     <path d="M-10 130 C40 90 70 160 120 120 S190 60 230 96" stroke="#00c46a" stroke-width="26" fill="none" stroke-linecap="round"/><path d="M-10 130 C40 90 70 160 120 120 S190 60 230 96" stroke="#c6ff4d" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="2 22" opacity=".8"/>
+     <g transform="translate(232 98)"><circle r="18" fill="#00c46a"/>${eyes(4, -4, .9, 2)}</g>
+     <path d="M330 40 C290 30 270 70 240 50 S190 20 160 36" stroke="#ff5a8a" stroke-width="22" fill="none" stroke-linecap="round"/>
+     <g transform="translate(158 37)"><circle r="15" fill="#ff5a8a"/>${eyes(-3, -3, .8, -2)}<path d="M-14 6 l-10 3 M-14 9 l-8 7" stroke="#ff2a3d" stroke-width="3" stroke-linecap="round"/></g>`);
+
+  T['gulp-city'] = W('gc', lg('gcA', '#3fbf7f', '#1a8f5e') + rg('gcH', '#1a1030', '#000'),
+    `<rect width="320" height="180" fill="url(#gcA)"/><path d="M0 120 H320 M210 0 V180" stroke="#6b6b78" stroke-width="22"/><path d="M0 120 H320 M210 0 V180" stroke="#fff" stroke-width="2" stroke-dasharray="10 10" opacity=".7"/>
+     ${[[30, 30, '#ffcf6b'], [80, 50, '#ff8a8a'], [250, 30, '#8ac4ff'], [262, 150, '#ffcf6b'], [40, 146, '#c39bff']].map(([x, y, c]) => `<rect x="${x}" y="${y}" width="34" height="28" rx="3" fill="${c}"/><rect x="${x + 4}" y="${y + 4}" width="26" height="6" fill="#fff" opacity=".5"/>`).join('')}
+     ${[[150, 30], [170, 150], [290, 90]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="10" fill="#1f7a3d"/><circle cx="${x - 3}" cy="${y - 3}" r="4" fill="#5fd16f"/>`).join('')}
+     <ellipse cx="128" cy="96" rx="58" ry="46" fill="url(#gcH)"/><g class="spin" style="transform-origin:128px 96px"><path d="M128 60 A36 36 0 0 1 164 96" stroke="#7a4dff" stroke-width="4" fill="none" opacity=".7"/><path d="M128 132 A36 36 0 0 1 92 96" stroke="#7a4dff" stroke-width="4" fill="none" opacity=".7"/></g>
+     <g transform="translate(150 82) rotate(35)"><rect x="-10" y="-6" width="20" height="12" rx="3" fill="#e63946"/></g><g transform="translate(108 108) rotate(-50) scale(.7)"><rect x="-14" y="-12" width="28" height="24" rx="2" fill="#ffcf6b"/></g>
+     <ellipse cx="128" cy="96" rx="60" ry="48" fill="none" stroke="#c39bff" stroke-width="4"/>`);
+
+  return T;
+})();
+
 /* ---------------- BLUFF & BAFFLE ---------------- */
 // [fact with ___, real answer, [house lies used by bots and to pad small games]]
 const BLUFF_BANK = [
@@ -7692,6 +7927,7 @@ const Host = {
     return {
       retry: () => this.start(),
       startGame: id => this.startGame(id),
+      toggleQR: () => this.toggleQR(),
       toLobby: () => this.toLobby(),
       resume: () => this.resume(),
       endGame: () => this.toLobby(),
@@ -7756,40 +7992,71 @@ const Host = {
     Nav.refresh();
   },
 
+  toggleQR() {
+    this.qrMini = !this.qrMini;
+    try { localStorage.setItem('gn_qr_mini', this.qrMini ? '1' : '0'); } catch (e) {}
+    Sound.play('select'); this.render();
+  },
   lobbyHtml() {
+    if (this.qrMini === undefined) { try { this.qrMini = localStorage.getItem('gn_qr_mini') === '1'; } catch (e) { this.qrMini = false; } }
+    Nav.onY = () => { if (!this.game() || this.state.phase === 'lobby') this.toggleQR(); };
     const ps = this.namedPlayers().sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+    const mini = this.qrMini && ps.length > 0, now = this.serverNow ? this.serverNow() : Date.now();
+    const top = Math.max(0, ...ps.map(p => p.score || 0));
     const tiles = ps.length ? ps.map(p => `
-      <button class="ptile nav ${p.connected === false ? 'off' : ''}" data-nav="p-${esc(p.uid)}" data-action="askRemove" data-arg="${esc(p.uid)}">
-        <div class="avatar" style="background:${esc(p.color || '#888')}">${esc(p.emoji || '🙂')}</div>
-        <div style="text-align:left"><div class="pname">${esc(p.name)}</div><div class="pscore">${p.bot ? '🤖 ' + BOT_LEVELS[p.bot] + ' · ' : ''}${p.score || 0} pts</div></div>
+      <button class="pbub nav ${p.connected === false ? 'off' : ''} ${now - (p.joinedAt || 0) < 4000 ? 'new' : ''}" data-nav="p-${esc(p.uid)}" data-action="askRemove" data-arg="${esc(p.uid)}" style="--pc:${esc(p.color || '#888')}">
+        <div class="pav">${esc(p.emoji || '🙂')}${top > 0 && (p.score || 0) === top ? '<span class="crown">👑</span>' : ''}${p.bot ? '<span class="botb">🤖</span>' : ''}</div>
+        <div class="pn">${esc(p.name)}</div><div class="ps">${p.score || 0} pts</div>
       </button>`).join('')
-      : `<div class="empty">Waiting for players… point your phone camera at the QR code.</div>`;
-    const cards = GAME_LIST.map((g, i) => `
-      <button class="card nav" data-nav="g-${g.id}" ${i === 0 ? 'data-autofocus' : ''} data-action="startGame" data-arg="${g.id}">
-        <div class="ce">${g.emoji}</div><div class="ct">${esc(g.name)}</div><div class="cd">${esc(g.blurb)}</div>
-      </button>`).join('');
+      : `<div class="empty">📱 Waiting for players… point your phone camera at the QR code!</div>`;
+    const card = (g, first) => {
+      const m = GAME_META[g.id] || { c1: '#7b5cff', c2: '#29b6ff', pl: '', t: '' };
+      return `<button class="gcard nav" data-nav="g-${g.id}" ${first ? 'data-autofocus' : ''} data-action="startGame" data-arg="${g.id}" style="--c1:${m.c1};--c2:${m.c2}">
+        <div class="gthumb">${THUMBS[g.id] || `<div class="gemo">${g.emoji}</div>`}<div class="gname">${esc(g.name)}</div></div>
+        <div class="ginfo"><div class="gblurb">${esc(g.blurb)}</div><div class="gtags"><span>👥 ${m.pl}</span><span>⏱ ${m.t}</span></div></div>
+      </button>`;
+    };
+    let firstDone = false;
+    const shelves = GAME_SHELVES.map(([cat, title]) => {
+      const gs = GAME_LIST.filter(g => (GAME_META[g.id] || { cat: 'party' }).cat === cat);
+      if (!gs.length) return '';
+      return `<div class="shelf"><h3>${title}</h3><div class="games">${gs.map(g => { const f = !firstDone; firstDone = true; return card(g, f); }).join('')}</div></div>`;
+    }).join('');
     const short = (location.host + location.pathname).replace(/index\.html$/, '');
-    return `<div class="lobby">
-      <div class="lobby-left">
-        <div class="label">Scan to join</div>
-        <div class="qr" id="qr"></div>
-        <div class="label">Room code</div>
-        <div class="code">${esc(this.code)}</div>
-        <div class="url">or go to ${esc(short)}</div>
-      </div>
-      <div class="lobby-right">
-        <h2>Players (${ps.length})</h2>
-        <div class="players">${tiles}</div>
-        <h2>Games</h2>
-        <div class="games">${cards}</div>
-        <div class="row">
-          <button class="btn nav" data-nav="addbot" data-action="addBot">🤖 Add bot</button>
-          <button class="btn nav" data-nav="botlvl" data-action="cycleBotLevel">Bot level: ${BOT_LEVELS[this.botLevel]}</button>
-          <button class="btn nav" data-nav="reset" data-action="resetScores">Reset scores</button>
-          <button class="btn nav" data-nav="newroom" data-action="askNewRoom">New room code</button>
+    const codeTiles = esc(this.code || '').split('').map(ch => `<span>${ch}</span>`).join('');
+    const logo = 'GAME NIGHT'.split('').map((ch, i) => ch === ' ' ? '<i class="sp"></i>' : `<b style="--i:${i};--h:${(i * 36) % 360}">${ch}</b>`).join('');
+    const t = (Date.now() / 1000).toFixed(1);
+    return `<div class="home-bg" style="--t:-${t}s"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="blob b4"></i><i class="sparkles"></i></div>
+    <div class="home ${mini ? 'mini' : ''}">
+      <header class="home-top">
+        <div class="logo" style="--t:-${t}s"><span class="dice">🎲</span>${logo}</div>
+        <div class="tagline">Grab your phone. Pick a game. Talk trash.</div>
+        <div class="sp"></div>
+        ${mini ? `<button class="joinmini nav" data-nav="qrshow" data-action="toggleQR"><div class="qr qrs" id="qr"></div>
+          <div><div class="label">Join at</div><div class="ctiles sm">${codeTiles}</div><div class="hint"><span class="kb y">Y</span>Show QR</div></div></button>` : ''}
+      </header>
+      <div class="home-main">
+        ${mini ? '' : `<div class="joinpanel">
+          <div class="label">📱 Scan to join</div>
+          <div class="qrwrap"><div class="qr" id="qr"></div></div>
+          <div class="label">Room code</div>
+          <div class="ctiles">${codeTiles}</div>
+          <div class="url">or go to ${esc(short)}</div>
+          ${ps.length ? `<button class="btn nav qrhide" data-nav="qrhide" data-action="toggleQR"><span class="kb y">Y</span>Everyone's in? Hide this</button>` : ''}
+        </div>`}
+        <div class="home-right">
+          <div class="shelf"><h3>👥 Players <span class="count">${ps.length}</span></h3><div class="players">${tiles}</div></div>
+          ${shelves}
+          <div class="row ctrl">
+            <button class="btn nav" data-nav="addbot" data-action="addBot">🤖 Add bot</button>
+            <button class="btn nav" data-nav="botlvl" data-action="cycleBotLevel">Bot level: ${BOT_LEVELS[this.botLevel]}</button>
+            <button class="btn nav" data-nav="reset" data-action="resetScores">🔄 Reset scores</button>
+            <button class="btn nav" data-nav="newroom" data-action="askNewRoom">🔑 New room code</button>
+          </div>
         </div>
-      </div></div>
-      <div class="hints"><span><span class="kb a">A</span>Select</span><span><span class="kb b">B</span>Back / Pause</span><span>Select a player to remove them</span></div>`;
+      </div>
+      <div class="hints"><span><span class="kb a">A</span>Select</span><span><span class="kb b">B</span>Back / Pause</span><span><span class="kb y">Y</span>${mini ? 'Show' : 'Hide'} QR code</span><span>Select a player to remove them</span></div>
+    </div>`;
   },
 
   modalHtml() {
