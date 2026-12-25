@@ -335,6 +335,26 @@ body.phone #app{min-height:100%;max-width:520px;margin:0 auto;padding:24px 20px 
 .rbknob{position:absolute;left:50%;top:50%;width:74px;height:74px;margin:-37px 0 0 -37px;border-radius:50%;background:var(--c);box-shadow:0 0 18px var(--c)}
 .rbfire{border:none;border-radius:24px;background:var(--c);color:#111;font-size:30px;font-weight:900;touch-action:none;box-shadow:inset 0 -8px 0 #0004}
 .rbfire.on{filter:brightness(1.35);transform:scale(.97)}
+/* Puck Panic: neon touchpad */
+.pkph{position:fixed;inset:0;display:flex;flex-direction:column;gap:12px;padding:12px 12px calc(14px + env(safe-area-inset-bottom));color:#fff;
+  background:radial-gradient(circle at 50% 0%,#2a1670,#07041a 70%)}
+.pkinfo{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#0a0620cc;border:2px solid #29e0ff88;border-radius:16px;padding:8px 14px}
+.pklives{display:flex;gap:6px;font-size:26px;line-height:1}.pklives span{color:#ffffff22}.pklives span.on{color:var(--c);text-shadow:0 0 10px var(--c)}
+.pkstat{font-weight:900;font-size:16px;text-align:right}
+.pkpad{position:relative;flex:1;border-radius:22px;touch-action:none;overflow:hidden;user-select:none;-webkit-user-select:none;
+  background:radial-gradient(#9fc6ff22 1.5px,transparent 2px) 0 0/22px 22px,linear-gradient(160deg,#13285e,#0b1638);border:3px solid #bfe6ff;box-shadow:0 0 18px #29e0ff66,inset 0 0 30px #0008}
+.pkpad.dead{filter:grayscale(1) brightness(.5)}
+.pkgoal{position:absolute;background:var(--c);box-shadow:0 0 18px var(--c),0 0 40px var(--c);border-radius:8px}
+.pkpad.g0 .pkgoal{left:22%;right:22%;bottom:-6px;height:14px}.pkpad.g2 .pkgoal{left:22%;right:22%;top:-6px;height:14px}
+.pkpad.g1 .pkgoal{top:22%;bottom:22%;left:-6px;width:14px}.pkpad.g3 .pkgoal{top:22%;bottom:22%;right:-6px;width:14px}
+.pkarrow{position:absolute;font-weight:900;color:#bfe6ff99;font-size:15px;letter-spacing:.05em}
+.pkpad.g0 .pkarrow{top:10px;left:0;right:0;text-align:center}.pkpad.g2 .pkarrow{bottom:10px;left:0;right:0;text-align:center}
+.pkpad.g1 .pkarrow{right:12px;top:12px}.pkpad.g3 .pkarrow{left:12px;top:12px}
+.pkdot{position:absolute;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;pointer-events:none;transition:transform .1s;
+  background:radial-gradient(circle at 35% 30%,#fff,var(--c) 45%,#0006 100%);box-shadow:0 0 0 5px #fff4,0 0 24px var(--c)}
+.pkdot.on{transform:scale(1.15)}
+.pkhelp{position:absolute;left:0;right:0;top:28%;text-align:center;font-weight:900;font-size:19px;color:#fff;opacity:.9;transition:opacity .3s;pointer-events:none;text-shadow:0 2px 6px #000}
+.pk-skin .banner{color:#fff}
 /* Bonk Back Home: retro 70s toy box */
 .bkph{position:fixed;inset:0;display:flex;flex-direction:column;color:#2b170a;overflow:auto;padding:14px 16px calc(16px + env(safe-area-inset-bottom));
   background:repeating-linear-gradient(180deg,#fff3d6 0 34px,#ffe9bd 34px 68px)}
@@ -795,7 +815,7 @@ const FIREBASE_CONFIG = {
   appId: "1:236361412854:web:11e12db36385e4c3a93cd7"
 };
 
-const VERSION = '1.4';
+const VERSION = '1.5';
 const STALE_MS = 24 * 60 * 60 * 1000;
 const ROOM_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 const EMOJIS = ['🦊','🐼','🐸','🐙','🦄','🐯','🐵','🐧','🦖','🐝','🐢','🦁','🐨','🦉','🐳','🍕','🌮','🍩','🚀','👾','⚡','🎸','🏀','🌈'];
@@ -878,6 +898,8 @@ const Sound = {
       chime: () => { this.tone(1320, .12, 'sine', .12); this.tone(1760, .18, 'sine', .1, .08); },
       alert: () => { this.tone(660, .15, 'square', .08); this.tone(880, .15, 'square', .08, .18); },
       whoosh: () => { this.tone(500, .12, 'sine', .1); this.tone(900, .1, 'sine', .08, .05); },
+      clack: () => { this.tone(1100, .03, 'square', .1); this.tone(1700, .02, 'triangle', .07, .01); },
+      shatter: () => { this.tone(1500, .05, 'triangle', .12); this.tone(1000, .06, 'triangle', .1, .03); this.tone(650, .08, 'triangle', .08, .06); },
       pop: () => { this.tone(300, .05, 'sine', .25); this.tone(900, .09, 'sine', .18, .03); this.tone(160, .12, 'triangle', .14, .05); },
       boom: () => { this.tone(70, .8, 'sawtooth', .3); this.tone(45, 1, 'square', .25, .02); this.tone(110, .5, 'sawtooth', .2, .05); }
     };
@@ -5142,6 +5164,7 @@ const GAME_META = {
   'karts': { cat: 'action', c1: '#22a447', c2: '#ffe14d', pl: '1+', t: '5 min' },
   'boo-crew': { cat: 'action', c1: '#1f3cff', c2: '#ff6bd5', pl: '1+', t: '5 min' },
   'noodle-brawl': { cat: 'action', c1: '#00c46a', c2: '#c6ff4d', pl: '1+', t: '5 min' },
+  'puck': { cat: 'action', c1: '#1b1046', c2: '#29e0ff', pl: '2–8', t: '8 min' },
   'gulp-city': { cat: 'action', c1: '#1aa37a', c2: '#7ef0c8', pl: '1+', t: '5 min' }
 };
 const GAME_SHELVES = [['party', '🎉 Party & Trivia'], ['board', '🎲 Board & Mystery'], ['action', '🕹️ Action']];
@@ -5274,6 +5297,15 @@ const THUMBS = (() => {
      <ellipse cx="128" cy="96" rx="58" ry="46" fill="url(#gcH)"/><g class="spin" style="transform-origin:128px 96px"><path d="M128 60 A36 36 0 0 1 164 96" stroke="#7a4dff" stroke-width="4" fill="none" opacity=".7"/><path d="M128 132 A36 36 0 0 1 92 96" stroke="#7a4dff" stroke-width="4" fill="none" opacity=".7"/></g>
      <g transform="translate(150 82) rotate(35)"><rect x="-10" y="-6" width="20" height="12" rx="3" fill="#e63946"/></g><g transform="translate(108 108) rotate(-50) scale(.7)"><rect x="-14" y="-12" width="28" height="24" rx="2" fill="#ffcf6b"/></g>
      <ellipse cx="128" cy="96" rx="60" ry="48" fill="none" stroke="#c39bff" stroke-width="4"/>`);
+
+  T['puck'] = W('pk', lg('pkA', '#0b1638', '#13285e', 1, 1),
+    `<rect width="320" height="180" fill="#07041a"/><path d="M95 8 H225 L252 35 V145 L225 172 H95 L68 145 V35Z" fill="url(#pkA)" stroke="#bfe6ff" stroke-width="3"/>
+     <path d="M95 8 H225 L252 35 V145 L225 172 H95 L68 145 V35Z" fill="none" stroke="#bfe6ff" stroke-width="10" opacity=".18"/>
+     <path d="M135 172 H185" stroke="#ff4fd8" stroke-width="6"/><path d="M135 8 H185" stroke="#29e0ff" stroke-width="6"/><path d="M68 70 V110" stroke="#ffe14d" stroke-width="6"/><path d="M252 70 V110" stroke="#2ee59d" stroke-width="6"/>
+     ${[[0, 0, 3], [-1, 0, 2], [1, 0, 2], [0, -1, 2], [0, 1, 2], [-2, 0, 1], [2, 0, 1], [0, -2, 1], [0, 2, 1], [-1, -1, 1], [1, 1, 1]].map(([i, j, hp]) => `<rect x="${154 + i * 15}" y="${84 + j * 15}" width="12" height="12" rx="3" fill="${['', '#29e0ff', '#ffb020', '#ff4fd8'][hp]}"/>`).join('')}
+     <path d="M206 52 L180 70" stroke="#ff4fd8" stroke-width="8" stroke-linecap="round" opacity=".35"/><g class="bob"><circle cx="210" cy="50" r="7" fill="#14141c" stroke="#ff4fd8" stroke-width="2.5"/></g>
+     ${[[160, 152, '#ff4fd8'], [160, 28, '#29e0ff'], [86, 90, '#ffe14d'], [234, 90, '#2ee59d']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="13" fill="${c}"/><circle cx="${x}" cy="${y}" r="6" fill="#fff" opacity=".8"/>`).join('')}
+     <g class="spin2" transform="translate(272 40)"><text font-size="22" text-anchor="middle" font-family="system-ui">💥</text></g><text x="44" y="160" font-size="20" font-family="system-ui" class="press">🧊</text>`);
 
   return T;
 })();
@@ -7706,12 +7738,677 @@ const BonkArt = {
   }
 };
 
+/* ---------------- PUCK PANIC ----------------
+   4-way air hockey with a pile of breakable bricks in the middle.
+   Every side has a goal. Let the puck in and you lose a life. Out of lives? Your goal gets bricked over.
+   Last side standing wins the round. Phones are touchpads: your finger = your paddle (as you see it on the TV).
+   World is 1000 x 1000. Sides: 0 bottom, 1 left, 2 top, 3 right. */
+const PK = {
+  W: 1000, OX: 460, OY: 40, GOAL: 330, CH: 120, PR: 22, MR: 44, LIVES: 5, ROUNDS: 3,
+  MIN_V: 260, MAX_V: 1450, START_V: 430, MALLET_V: 2600, CELL: 50, BRICK: 44,
+  PTS: [1000, 600, 300, 150], GOAL_PTS: 150, OVERTIME: 75, OT_EVERY: 25, MAX_PUCKS: 4,
+  POWERS: { multi: ['🎱', 'Multi-puck'], mega: ['🍳', 'Mega paddle'], shield: ['🛡️', 'Shield'], ice: ['🧊', 'Ice blast'] },
+  ZONE: [[250, 760, 750, 985], [15, 250, 240, 750], [250, 15, 750, 240], [760, 250, 985, 750]], // x0,y0,x1,y1
+  SIDE_NAMES: ['Bottom', 'Left', 'Top', 'Right'],
+  LAYOUTS: ['diamond', 'cross', 'ring', 'checker', 'wings']
+};
+
+const Puck = {
+  id: 'puck', name: 'Puck Panic', emoji: '🏒', minPlayers: 2, liveCanvas: true,
+  blurb: '4-way air hockey! Smash the puck through bricks, guard your goal, and be the last one standing.',
+
+  hostStart(H) {
+    const cv = document.createElement('canvas'); cv.width = 1920; cv.height = 1080;
+    H.pk = { cv, ctx: cv.getContext('2d'), round: 0, running: true, last: 0, wins: {}, tot: {} };
+    const loop = ts => {
+      const pk = H.pk;
+      if (!pk || !pk.running || pk.cv !== cv) return;
+      const dt = pk.last ? Math.min(0.05, (ts - pk.last) / 1000) : 0; pk.last = ts;
+      if (H.state.phase === 'pk-play' && !H.state.paused) { const k = pk.slowT > 0 ? 0.3 : 1; for (let i = 0; i < 4; i++) this.update(H, dt * k / 4); pk.slowT = Math.max(0, (pk.slowT || 0) - dt); this.tickRound(H, dt * k); }
+      PuckArt.draw(H, dt);
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+    this.newRound(H);
+  },
+  hostStop(H) { if (H.pk) H.pk.running = false; },
+
+  // ---------- setup ----------
+  newRound(H) {
+    const pk = H.pk;
+    pk.round++;
+    if (pk.round > PK.ROUNDS) return this.showFinal(H);
+    const ps = H.connectedPlayers(), n = ps.length;
+    const sideList = n <= 2 ? [0, 2] : n === 3 ? [0, 1, 3] : [0, 1, 2, 3];
+    // rotate who gets which side each round
+    const order = ps.slice(); for (let i = 0; i < pk.round - 1; i++) order.push(order.shift());
+    pk.sides = sideList.map(s => ({ s, lives: PK.LIVES, alive: true, uids: [], shieldT: 0, color: '#fff', name: '' }));
+    order.forEach((p, i) => pk.sides[i % pk.sides.length].uids.push(p.uid));
+    pk.mallets = [];
+    pk.sides.forEach(sd => {
+      const p0 = H.players[sd.uids[0]] || {};
+      sd.color = p0.color || '#fff'; sd.name = sd.uids.map(u => (H.players[u] || {}).name || '?').join(' & ');
+      sd.uids.forEach((u, k) => {
+        const p = H.players[u] || {}, z = PK.ZONE[sd.s], home = this.home(sd.s, k, sd.uids.length);
+        pk.mallets.push({ uid: u, side: sd.s, k, name: p.name || '?', emoji: p.emoji || '🙂', color: p.color || '#fff', bot: p.bot || '',
+          x: home.x, y: home.y, vx: 0, vy: 0, tx: home.x, ty: home.y, r: PK.MR, megaT: 0, iceT: 0, think: 0 });
+      });
+    });
+    pk.pucks = []; pk.parts = []; pk.pops = []; pk.ev = [];
+    pk.t = 0; pk.otNext = PK.OVERTIME; pk.outOrder = []; pk.goals = {}; pk.decided = null; pk.slowT = 0; pk.serveAt = 0; pk.rebuildAt = 0; pk.shake = 0;
+    pk.layout = PK.LAYOUTS[(pk.round - 1 + Math.floor(Math.random() * 2)) % PK.LAYOUTS.length];
+    pk.bricks = this.makeBricks(pk.layout);
+    pk.bg = null; pk.dirty = true; pk.syncAcc = 0;
+    H.setState({ phase: 'pk-intro', roundId: rid(), round: pk.round, total: PK.ROUNDS, sides: this.sideMap(pk), hud: this.hud(pk) });
+    Sound.play('chime');
+    H.later(() => { H.setState({ phase: 'pk-play' }); Sound.play('go'); this.serve(H, pk.sides[Math.floor(Math.random() * pk.sides.length)].s); }, 3200);
+  },
+  home(s, k, n) {
+    const z = PK.ZONE[s], cx = (z[0] + z[2]) / 2, cy = (z[1] + z[3]) / 2, off = n > 1 ? (k ? 90 : -90) : 0;
+    const p = s === 0 ? { x: cx + off, y: z[3] - 60 } : s === 2 ? { x: cx + off, y: z[1] + 60 } : s === 1 ? { x: z[0] + 60, y: cy + off } : { x: z[2] - 60, y: cy + off };
+    return p;
+  },
+  sideMap(pk) { const m = {}; pk.sides.forEach(sd => sd.uids.forEach(u => { m[u] = sd.s; })); return m; },
+  makeBricks(layout) {
+    const out = [], C = PK.CELL, base = 500 - C * 3.5;
+    for (let i = 0; i < 7; i++) for (let j = 0; j < 7; j++) {
+      const di = Math.abs(i - 3), dj = Math.abs(j - 3), m = Math.max(di, dj), d = di + dj;
+      let hp = 0;
+      if (layout === 'diamond') hp = d <= 3 ? (d <= 1 ? 3 : d === 2 ? 2 : 1) : 0;
+      else if (layout === 'cross') hp = (di === 0 || dj === 0) ? (m === 0 ? 3 : m === 1 ? 2 : 1) : (di === 1 && dj === 1 ? 1 : 0);
+      else if (layout === 'ring') hp = m === 3 ? 1 : m === 2 ? 0 : m === 1 ? 2 : 3;
+      else if (layout === 'checker') hp = m <= 2 && (i + j) % 2 === 0 ? (m === 0 ? 3 : 1 + (d % 2)) : 0;
+      else hp = (di === dj && m <= 3) ? (m === 0 ? 3 : m === 1 ? 2 : 1) : (m <= 1 ? 2 : 0); // wings: an X
+      if (hp) out.push({ x: base + i * C + (C - PK.BRICK) / 2, y: base + j * C + (C - PK.BRICK) / 2, w: PK.BRICK, h: PK.BRICK, hp, max: hp, hitT: 0 });
+    }
+    return out;
+  },
+
+  // ---------- pucks ----------
+  addPuck(pk, x, y, vx, vy, serve) {
+    if (pk.pucks.length >= PK.MAX_PUCKS + 2) return null;
+    const p = { x, y, vx, vy, trail: [], last: null, serve: !!serve, serveT: 0, id: Math.random() };
+    pk.pucks.push(p); return p;
+  },
+  serve(H, side) {
+    const pk = H.pk; let sd = pk.sides.find(x => x.s === side && x.alive);
+    if (!sd) sd = pk.sides.filter(x => x.alive)[Math.floor(Math.random() * pk.sides.filter(x => x.alive).length)];
+    if (!sd) return;
+    const z = PK.ZONE[sd.s], cx = (z[0] + z[2]) / 2, cy = (z[1] + z[3]) / 2;
+    const pos = sd.s === 0 ? [cx, z[1] - 40] : sd.s === 2 ? [cx, z[3] + 40] : sd.s === 1 ? [z[2] + 40, cy] : [z[0] - 40, cy];
+    this.addPuck(pk, pos[0], pos[1], 0, 0, true);
+    pk.ev.push({ type: 'serve', x: pos[0], y: pos[1] });
+  },
+
+  // ---------- walls ----------
+  segments(pk) {
+    const W = PK.W, C = PK.CH, G = PK.GOAL, segs = [];
+    segs.push([0, W - C, C, W], [0, C, C, 0], [W - C, 0, W, C], [W, W - C, W - C, W]); // corner chamfers
+    const open = s => { const sd = pk.sides.find(x => x.s === s); return sd && sd.alive && sd.shieldT <= 0; };
+    const lo = 500 - G / 2, hi = 500 + G / 2;
+    const wall = (s, a, b) => s === 0 ? [a, W, b, W] : s === 2 ? [a, 0, b, 0] : s === 1 ? [0, a, 0, b] : [W, a, W, b];
+    for (let s = 0; s < 4; s++) {
+      if (open(s)) { segs.push(wall(s, C, lo), wall(s, hi, W - C)); }
+      else segs.push(wall(s, C, W - C));
+    }
+    return segs;
+  },
+  bounceSeg(p, sg) {
+    const ax = sg[0], ay = sg[1], bx = sg[2], by = sg[3], dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy;
+    let t = ((p.x - ax) * dx + (p.y - ay) * dy) / L; t = Math.max(0, Math.min(1, t));
+    const qx = ax + dx * t, qy = ay + dy * t, ex = p.x - qx, ey = p.y - qy, d = Math.hypot(ex, ey);
+    if (d >= PK.PR || d === 0) return false;
+    const nx = ex / d, ny = ey / d, vn = p.vx * nx + p.vy * ny;
+    p.x = qx + nx * PK.PR; p.y = qy + ny * PK.PR;
+    if (vn < 0) { p.vx -= 2 * vn * nx; p.vy -= 2 * vn * ny; return true; }
+    return false;
+  },
+
+  // ---------- simulation ----------
+  update(H, dt) {
+    const pk = H.pk;
+    pk.t += dt;
+    // mallets
+    pk.mallets.forEach(m => {
+      const sd = pk.sides.find(x => x.s === m.side);
+      if (!sd.alive) return;
+      m.megaT = Math.max(0, m.megaT - dt); m.iceT = Math.max(0, m.iceT - dt);
+      m.r = PK.MR * (m.megaT > 0 ? 1.6 : 1);
+      if (m.bot) this.botThink(pk, m, dt);
+      else {
+        const inp = H.inputs[m.uid];
+        if (inp && typeof inp.u === 'number') { const z = PK.ZONE[m.side]; m.tx = z[0] + inp.u * (z[2] - z[0]); m.ty = z[1] + inp.v * (z[3] - z[1]); }
+      }
+      const z = PK.ZONE[m.side];
+      m.tx = Math.max(z[0], Math.min(z[2], m.tx)); m.ty = Math.max(z[1], Math.min(z[3], m.ty));
+      const max = PK.MALLET_V * (m.iceT > 0 ? 0.22 : 1) * (m.bot ? ({ e: 0.42, n: 0.68, h: 0.95 }[m.bot] || 0.7) : 1) * dt;
+      let dx = m.tx - m.x, dy = m.ty - m.y; const d = Math.hypot(dx, dy);
+      if (d > max) { dx *= max / d; dy *= max / d; }
+      m.vx = dt > 0 ? dx / dt : 0; m.vy = dt > 0 ? dy / dt : 0;
+      m.x += dx; m.y += dy;
+    });
+    // teammates don't overlap
+    for (let i = 0; i < pk.mallets.length; i++) for (let j = i + 1; j < pk.mallets.length; j++) {
+      const a = pk.mallets[i], b = pk.mallets[j]; if (a.side !== b.side) continue;
+      const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, min = a.r + b.r;
+      if (d < min) { const push = (min - d) / 2; a.x -= dx / d * push; a.y -= dy / d * push; b.x += dx / d * push; b.y += dy / d * push; }
+    }
+    pk.mallets.forEach(m => { const z = PK.ZONE[m.side]; m.x = Math.max(z[0], Math.min(z[2], m.x)); m.y = Math.max(z[1], Math.min(z[3], m.y)); });
+    const segs = this.segments(pk);
+    pk.pucks.slice().forEach(p => {
+      if (p.serve) { p.serveT += dt; if (p.serveT > 3) { p.serve = false; const a = Math.atan2(500 - p.y, 500 - p.x) + (Math.random() - 0.5) * 0.6; p.vx = Math.cos(a) * PK.START_V; p.vy = Math.sin(a) * PK.START_V; } }
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      // speed rules
+      let sp = Math.hypot(p.vx, p.vy);
+      if (!p.serve) {
+        if (sp < PK.MIN_V) { if (sp < 1) { const a = Math.random() * 6.28; p.vx = Math.cos(a); p.vy = Math.sin(a); sp = 1; } p.vx *= PK.MIN_V / sp; p.vy *= PK.MIN_V / sp; }
+        else if (sp > PK.MAX_V) { p.vx *= PK.MAX_V / sp; p.vy *= PK.MAX_V / sp; }
+        else { const k = Math.pow(0.93, dt); if (sp * k > PK.MIN_V + 120) { p.vx *= k; p.vy *= k; } }
+      }
+      // walls
+      let hitWall = false;
+      segs.forEach(sg => { if (this.bounceSeg(p, sg)) hitWall = true; });
+      if (hitWall) pk.ev.push({ type: 'wall', x: p.x, y: p.y, sp });
+      // bricks
+      for (let i = pk.bricks.length - 1; i >= 0; i--) {
+        const b = pk.bricks[i];
+        const qx = Math.max(b.x, Math.min(b.x + b.w, p.x)), qy = Math.max(b.y, Math.min(b.y + b.h, p.y));
+        let ex = p.x - qx, ey = p.y - qy, d = Math.hypot(ex, ey);
+        if (d >= PK.PR) continue;
+        if (d === 0) { // center inside the brick: push out the short way
+          const l = p.x - b.x, r = b.x + b.w - p.x, t = p.y - b.y, bt = b.y + b.h - p.y, mn = Math.min(l, r, t, bt);
+          ex = mn === l ? -1 : mn === r ? 1 : 0; ey = mn === t ? -1 : mn === bt ? 1 : 0; d = 1;
+        }
+        const nx = ex / d, ny = ey / d, vn = p.vx * nx + p.vy * ny;
+        p.x = qx + nx * PK.PR; p.y = qy + ny * PK.PR;
+        if (vn < 0) {
+          p.vx -= 2 * vn * nx; p.vy -= 2 * vn * ny;
+          b.hp--; b.hitT = 0.15; p.serve = false;
+          if (b.hp <= 0) { pk.bricks.splice(i, 1); this.brickBroke(H, b, p); }
+          else pk.ev.push({ type: 'brick', x: qx, y: qy });
+        }
+        break;
+      }
+      // mallets
+      pk.mallets.forEach(m => {
+        const sd = pk.sides.find(x => x.s === m.side); if (!sd.alive) return;
+        const dx = p.x - m.x, dy = p.y - m.y, d = Math.hypot(dx, dy), min = m.r + PK.PR;
+        if (d >= min || d === 0) return;
+        const nx = dx / d, ny = dy / d;
+        p.x = m.x + nx * min; p.y = m.y + ny * min;
+        const rvx = p.vx - m.vx, rvy = p.vy - m.vy, vn = rvx * nx + rvy * ny;
+        if (vn < 0) {
+          p.vx = m.vx + rvx - 1.9 * vn * nx; p.vy = m.vy + rvy - 1.9 * vn * ny;
+          const s2 = Math.hypot(p.vx, p.vy), boost = Math.max(s2, Math.hypot(m.vx, m.vy) * 1.05 + 120, PK.START_V);
+          p.vx *= boost / (s2 || 1); p.vy *= boost / (s2 || 1);
+          p.last = m.uid; p.lastSide = m.side; p.serve = false;
+          pk.ev.push({ type: 'hit', x: p.x - nx * PK.PR, y: p.y - ny * PK.PR, sp: Math.hypot(p.vx, p.vy), m });
+        }
+      });
+      { const s3 = Math.hypot(p.vx, p.vy); if (s3 > PK.MAX_V) { p.vx *= PK.MAX_V / s3; p.vy *= PK.MAX_V / s3; } }
+      // goals
+      const W = PK.W, out = p.y > W + PK.PR * 0.3 ? 0 : p.x < -PK.PR * 0.3 ? 1 : p.y < -PK.PR * 0.3 ? 2 : p.x > W + PK.PR * 0.3 ? 3 : -1;
+      if (out >= 0) this.goal(H, p, out);
+      p.trail.push(p.x, p.y); if (p.trail.length > 28) p.trail.splice(0, 2);
+    });
+  },
+  brickBroke(H, b, p) {
+    const pk = H.pk;
+    pk.ev.push({ type: 'shatter', x: b.x + b.w / 2, y: b.y + b.h / 2, max: b.max });
+    if (p.last && Math.random() < 0.26) {
+      const keys = Object.keys(PK.POWERS); let t = keys[Math.floor(Math.random() * keys.length)];
+      if (t === 'multi' && pk.pucks.length >= PK.MAX_PUCKS) t = 'mega';
+      this.power(H, t, p.last, b.x + b.w / 2, b.y + b.h / 2);
+    }
+    if (!pk.bricks.length && !pk.rebuildAt) pk.rebuildAt = pk.t + 8;
+  },
+  power(H, t, uid, x, y) {
+    const pk = H.pk, m = pk.mallets.find(q => q.uid === uid); if (!m) return;
+    const sd = pk.sides.find(q => q.s === m.side);
+    if (t === 'multi') { for (let i = 0; i < 2; i++) { const a = Math.random() * 6.28; this.addPuck(pk, x, y, Math.cos(a) * PK.START_V, Math.sin(a) * PK.START_V); } }
+    if (t === 'mega') m.megaT = 10;
+    if (t === 'shield') sd.shieldT = 8;
+    if (t === 'ice') pk.mallets.forEach(o => { if (o.side !== m.side) o.iceT = 4; });
+    pk.dirty = true; Sound.play('chime');
+    pk.ev.push({ type: 'power', t, x, y, m });
+  },
+  goal(H, p, side) {
+    const pk = H.pk, sd = pk.sides.find(x => x.s === side);
+    pk.pucks.splice(pk.pucks.indexOf(p), 1);
+    if (!sd || !sd.alive) return; // shouldn't happen (it's a wall), but never crash
+    if (pk.decided) return; // the round is already won: stray pucks don't count
+    sd.lives--; pk.dirty = true;
+    const scorer = p.last && p.lastSide !== side ? p.last : null;
+    if (scorer) pk.goals[scorer] = (pk.goals[scorer] || 0) + 1;
+    pk.ev.push({ type: 'goal', side, scorer, own: !!p.last && p.lastSide === side, x: p.x, y: p.y });
+    Sound.play('boom'); pk.shake = 26;
+    if (sd.lives <= 0) {
+      sd.alive = false; sd.lives = 0; pk.outOrder.push(side);
+      pk.ev.push({ type: 'out', side });
+      const alive = pk.sides.filter(x => x.alive);
+      if (alive.length <= 1 && !pk.decided) { pk.decided = { side: alive[0] ? alive[0].s : null, at: pk.t }; pk.slowT = 0.9; pk.ev.push({ type: 'decided', side: pk.decided.side }); }
+    }
+    if (!pk.pucks.length && !pk.decided) pk.serveAt = pk.t + 1.2, pk.serveSide = side;
+  },
+  tickRound(H, dt) {
+    const pk = H.pk;
+    pk.sides.forEach(sd => { if (sd.shieldT > 0) { sd.shieldT -= dt; if (sd.shieldT <= 0) pk.dirty = true; } });
+    if (pk.serveAt && pk.t >= pk.serveAt) { pk.serveAt = 0; if (!pk.pucks.length) this.serve(H, pk.serveSide); }
+    if (pk.rebuildAt && pk.t >= pk.rebuildAt) {
+      pk.rebuildAt = 0; pk.layout = PK.LAYOUTS[Math.floor(Math.random() * PK.LAYOUTS.length)];
+      pk.bricks = this.makeBricks(pk.layout).filter(b => !pk.pucks.some(p => p.x > b.x - PK.PR && p.x < b.x + b.w + PK.PR && p.y > b.y - PK.PR && p.y < b.y + b.h + PK.PR));
+      pk.ev.push({ type: 'rebuild' });
+    }
+    if (pk.t >= pk.otNext && !pk.decided) {
+      pk.otNext += PK.OT_EVERY;
+      if (pk.pucks.length < PK.MAX_PUCKS) { const a = Math.random() * 6.28, sp = PK.START_V * 1.2; this.addPuck(pk, 500 + Math.cos(a) * 280, 500 + Math.sin(a) * 280, -Math.sin(a) * sp, Math.cos(a) * sp); }
+      pk.ev.push({ type: 'overtime' });
+    }
+    if (pk.decided && pk.t - pk.decided.at > 1.6) { const d = pk.decided; pk.decided = { done: true, side: d.side, at: 1e9 }; return this.endRound(H, d.side); }
+    pk.syncAcc += dt;
+    if (pk.syncAcc > 0.3 && pk.dirty) { pk.syncAcc = 0; pk.dirty = false; H.syncState({ hud: this.hud(pk) }); }
+  },
+  hud(pk) {
+    const h = {};
+    pk.sides.forEach(sd => { h[sd.s] = { l: sd.lives, a: sd.alive ? 1 : 0, sh: sd.shieldT > 0 ? 1 : 0, c: sd.color, n: sd.name }; });
+    pk.mallets.forEach(m => { if (m.megaT > 0) h[m.side].mg = 1; if (m.iceT > 0) h[m.side].ic = 1; });
+    return h;
+  },
+
+  // ---------- bots ----------
+  botThink(pk, m, dt) {
+    m.think -= dt;
+    const cfg = { e: [0.32, 60, false], n: [0.17, 26, false], h: [0.07, 8, true] }[m.bot] || [0.17, 26, false];
+    if (m.think > 0) return;
+    m.think = cfg[0];
+    const s = m.side, z = PK.ZONE[s], home = this.home(s, m.k, pk.mallets.filter(q => q.side === s).length);
+    const goalX = s === 3 ? 1000 : s === 1 ? 0 : 500, goalY = s === 0 ? 1000 : s === 2 ? 0 : 500;
+    const toward = p => s === 0 ? p.vy > 0 : s === 2 ? p.vy < 0 : s === 1 ? p.vx < 0 : p.vx > 0;
+    const depth = p => s === 0 ? 1000 - p.y : s === 2 ? p.y : s === 1 ? p.x : 1000 - p.x;
+    const inZone = p => p.x > z[0] - 30 && p.x < z[2] + 30 && p.y > z[1] - 30 && p.y < z[3] + 30;
+    // the most dangerous puck: heading for our goal, soonest
+    let threat = null, best = 1e9;
+    pk.pucks.forEach(p => {
+      const dep = depth(p);
+      const sp = s === 0 || s === 2 ? Math.abs(p.vy) : Math.abs(p.vx);
+      const tt = toward(p) ? dep / Math.max(60, sp) : (inZone(p) ? 2 : 99) + dep / 1000;
+      if (tt < best) { best = tt; threat = p; }
+    });
+    const err = () => (Math.random() - 0.5) * 2 * cfg[1];
+    if (!threat) { m.tx = home.x + err(); m.ty = home.y + err(); return; }
+    const p = threat;
+    if (inZone(p) && !(m.k === 1 && pk.mallets.filter(q => q.side === s).length > 1)) {
+      // strike: come at the puck from the goal side so it flies away from our goal
+      const ax = p.x - goalX, ay = p.y - goalY, ad = Math.hypot(ax, ay) || 1;
+      m.tx = p.x - ax / ad * 18 + err(); m.ty = p.y - ay / ad * 18 + err();
+      return;
+    }
+    // guard: slide across to where the puck will cross our zone (Hard bots expect wall bounces)
+    let ix = p.x, iy = p.y;
+    if (toward(p)) {
+      const lineD = s === 0 ? z[3] - 50 : s === 2 ? z[1] + 50 : s === 1 ? z[0] + 50 : z[2] - 50;
+      if (s === 0 || s === 2) { const t = (lineD - p.y) / (p.vy || 1); ix = p.x + p.vx * t; iy = lineD; if (cfg[2]) { while (ix < 0 || ix > 1000) ix = ix < 0 ? -ix : 2000 - ix; } }
+      else { const t = (lineD - p.x) / (p.vx || 1); iy = p.y + p.vy * t; ix = lineD; if (cfg[2]) { while (iy < 0 || iy > 1000) iy = iy < 0 ? -iy : 2000 - iy; } }
+    } else { ix = s === 0 || s === 2 ? (p.x + home.x) / 2 : home.x; iy = s === 1 || s === 3 ? (p.y + home.y) / 2 : home.y; }
+    m.tx = ix + err(); m.ty = iy + err();
+  },
+
+  // ---------- round end ----------
+  endRound(H, winSide) {
+    const pk = H.pk, order = [];
+    if (winSide !== null && winSide !== undefined) order.push(winSide);
+    pk.outOrder.slice().reverse().forEach(s => { if (!order.includes(s)) order.push(s); });
+    pk.sides.forEach(sd => { if (!order.includes(sd.s)) order.push(sd.s); });
+    const pts = {}, results = [];
+    order.forEach((s, i) => {
+      const sd = pk.sides.find(x => x.s === s);
+      sd.uids.forEach(u => {
+        const g = pk.goals[u] || 0, v = (PK.PTS[i] || 0) + g * PK.GOAL_PTS;
+        pts[u] = v; const p = H.players[u] || {};
+        results.push({ uid: u, name: p.name || '?', emoji: p.emoji || '🙂', color: p.color || '#888', place: i + 1, goals: g, pts: v, lives: sd.lives });
+      });
+    });
+    const real = {}; Object.keys(pts).forEach(u => { if (H.players[u] && pts[u]) real[u] = pts[u]; });
+    H.addScores(real);
+    const ws = pk.sides.find(x => x.s === winSide);
+    if (ws) ws.uids.forEach(u => { pk.wins[u] = (pk.wins[u] || 0) + 1; });
+    Sound.play('win');
+    H.setState({ phase: 'pk-result', roundId: rid(), results, winName: ws ? ws.name : '' });
+    H.later(() => this.newRound(H), 6000);
+  },
+  showFinal(H) { H.pk.running = false; H.setState({ phase: 'pk-final', roundId: rid(), standings: gnStandings(H) }); Sound.play('win'); },
+  hostResume(H) {
+    const s = H.state; if (!H.pk) return H.toLobby();
+    H.pk.last = 0;
+    if (s.phase === 'pk-intro') H.later(() => { H.setState({ phase: 'pk-play' }); if (!H.pk.pucks.length) this.serve(H, H.pk.sides[0].s); }, 2000);
+    if (s.phase === 'pk-result') this.newRound(H);
+  },
+
+  // ---------- TV ----------
+  hostRender(H) {
+    const s = H.state;
+    if (s.phase === 'pk-final') return `<div class="pk-skin">${gnStandingsHtml(H, 'puck', gnWinTitle(s.standings, 'rules the rink!'))}</div>`;
+    if (s.phase === 'pk-result') {
+      const rows = (s.results || []).map((r, i) => `<div class="rrow ${r.place === 1 ? 'first' : ''}"><div class="rp">${MEDALS[r.place - 1] || r.place}</div><div class="avatar" style="background:${esc(r.color)}">${esc(r.emoji)}</div>
+        <div class="rn">${esc(r.name)}</div><div class="rm" style="width:30vh;white-space:nowrap">${r.goals} goal${r.goals === 1 ? '' : 's'} · ${r.lives} li${r.lives === 1 ? 'fe' : 'ves'} left</div><div class="rpts">+${r.pts}</div></div>`).join('');
+      return `<div class="pk-skin"><div class="banner">Round ${s.round} of ${s.total}: ${s.winName ? `<span class="gold">🏒 ${esc(s.winName)}</span> rules the rink!` : 'Everybody got scored on! 😂'}</div><div class="results">${rows}</div></div>`;
+    }
+    return `<div class="rbwrap" id="rbslot"></div>`;
+  },
+  afterRender(H) { const slot = document.getElementById('rbslot'); if (slot && H.pk && H.pk.cv) slot.appendChild(H.pk.cv); },
+
+  // ---------- phone: a touchpad shaped like your corner of the rink ----------
+  phoneRender(P) {
+    const s = P.state;
+    if (s.phase === 'pk-final') return gnPhoneFinal(P, s);
+    if (s.phase === 'pk-result') {
+      const r = (s.results || []).find(x => x.uid === P.uid);
+      return P.paint('pk-r-' + s.roundId, `<div class="pkph"><div class="pcenter"><div class="huge">${r ? (MEDALS[r.place - 1] || '🏒') : '🏒'}</div><h1>${r ? `#${r.place} · +${r.pts}` : 'Round over'}</h1>
+        <div class="muted">${r ? `${r.goals} goal${r.goals === 1 ? '' : 's'} scored` : ''} · Next round soon…</div></div></div>`);
+    }
+    const side = (s.sides || {})[P.uid];
+    if (side === undefined) return P.paint('pk-watch', `<div class="pkph"><div class="pcenter"><div class="huge">🍿</div><h1>Watching this round</h1><div class="muted">You're in next round!</div></div></div>`);
+    const color = (P.me || {}).color || '#29e0ff';
+    const painted = P.paint(`pk-pad-${s.round}-${side}`, `<div class="pkph" style="--c:${esc(color)}">
+      <div class="pkinfo" id="pkinfo"></div>
+      <div class="pkpad g${side}" id="pkpad"><div class="pkgoal"></div><div class="pkarrow">${['▲', '▶', '▼', '◀'][side]} toward the bricks</div>
+        <div class="pkdot" id="pkdot"></div><div class="pkhelp" id="pkhelp">Drag your finger here.<br>Your finger = your paddle!</div></div></div>`);
+    if (painted) {
+      const pad = document.getElementById('pkpad'), dot = document.getElementById('pkdot'), help = document.getElementById('pkhelp');
+      const st = { u: 0.5, v: side === 0 ? 0.75 : side === 2 ? 0.25 : 0.5, sent: null, pid: null };
+      if (side === 1) st.u = 0.25; if (side === 3) st.u = 0.75;
+      const place = () => { dot.style.left = (st.u * 100) + '%'; dot.style.top = (st.v * 100) + '%'; };
+      const send = force => {
+        const cur = { u: Math.round(st.u * 100) / 100, v: Math.round(st.v * 100) / 100 }, l = st.sent;
+        if (!force && l && l.u === cur.u && l.v === cur.v) return;
+        st.sent = cur; P.rawInput(cur);
+      };
+      const move = e => { const r = pad.getBoundingClientRect(); st.u = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); st.v = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height)); place(); };
+      pad.addEventListener('pointerdown', e => { st.pid = e.pointerId; pad.setPointerCapture(e.pointerId); move(e); send(true); help.style.opacity = 0; dot.classList.add('on'); });
+      pad.addEventListener('pointermove', e => { if (e.pointerId === st.pid) move(e); });
+      const up = e => { if (e.pointerId === st.pid) { st.pid = null; dot.classList.remove('on'); send(true); } };
+      pad.addEventListener('pointerup', up); pad.addEventListener('pointercancel', up);
+      pad.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+      pad.addEventListener('contextmenu', e => e.preventDefault());
+      place();
+      const iv = setInterval(() => send(false), 45);
+      P.onCleanup(() => clearInterval(iv));
+      P.pkLives = undefined;
+    }
+    const info = document.getElementById('pkinfo'); if (!info) return;
+    const h = (s.hud || {})[side] || {};
+    if (P.pkLives !== undefined && h.l < P.pkLives) P.vibrate([120, 60, 120]);
+    P.pkLives = h.l;
+    const hearts = Array.from({ length: PK.LIVES }, (_, i) => `<span class="${i < (h.l || 0) ? 'on' : ''}">●</span>`).join('');
+    info.innerHTML = `<div class="pklives">${hearts}</div><div class="pkstat">${s.phase === 'pk-intro' ? 'Get ready…' : !h.a ? '💀 Your goal is bricked up!' : h.sh ? '🛡️ Shield up!' : h.ic ? '🧊 FROZEN!' : h.mg ? '🍳 Mega paddle!' : `Guard the ${PK.SIDE_NAMES[side].toLowerCase()} goal!`}</div>`;
+    const pad = document.getElementById('pkpad'); if (pad) pad.classList.toggle('dead', !h.a && s.phase !== 'pk-intro');
+  }
+};
+
+/* ---------------- PUCK PANIC: ART ----------------
+   A neon arcade air-hockey table. */
+const PuckArt = {
+  font(px, w) { return `${w || 900} ${px}px "Segoe UI Black","Arial Black",system-ui,sans-serif`; },
+  rrect(c, x, y, w, h, r) { return SumoArt.rrect(c, x, y, w, h, r); },
+  HP: [null, ['#29e0ff', '#0a7ea8'], ['#ffb020', '#b85c00'], ['#ff4fd8', '#9a1a86']],
+
+  buildBg(H) {
+    const pk = H.pk, cv = document.createElement('canvas'); cv.width = 1920; cv.height = 1080; const c = cv.getContext('2d');
+    let g = c.createRadialGradient(960, 540, 200, 960, 540, 1100); g.addColorStop(0, '#1b1046'); g.addColorStop(1, '#05030f');
+    c.fillStyle = g; c.fillRect(0, 0, 1920, 1080);
+    c.strokeStyle = 'rgba(120,90,255,.08)'; c.lineWidth = 2;
+    for (let x = 0; x < 1920; x += 60) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, 1080); c.stroke(); }
+    for (let y = 0; y < 1080; y += 60) { c.beginPath(); c.moveTo(0, y); c.lineTo(1920, y); c.stroke(); }
+    c.save(); c.translate(PK.OX, PK.OY);
+    const W = PK.W, C = PK.CH;
+    const path = () => { c.beginPath(); c.moveTo(C, 0); c.lineTo(W - C, 0); c.lineTo(W, C); c.lineTo(W, W - C); c.lineTo(W - C, W); c.lineTo(C, W); c.lineTo(0, W - C); c.lineTo(0, C); c.closePath(); };
+    c.fillStyle = 'rgba(0,0,0,.5)'; c.save(); c.translate(10, 16); path(); c.fill(); c.restore();
+    g = c.createLinearGradient(0, 0, W, W); g.addColorStop(0, '#13285e'); g.addColorStop(1, '#0b1638');
+    c.fillStyle = g; path(); c.fill();
+    // air holes
+    c.save(); path(); c.clip();
+    c.fillStyle = 'rgba(160,200,255,.13)';
+    for (let x = 25; x < W; x += 33) for (let y = 25; y < W; y += 33) { c.beginPath(); c.arc(x, y, 2.2, 0, Math.PI * 2); c.fill(); }
+    // each side's zone, tinted in its color
+    pk.sides.forEach(sd => { const z = PK.ZONE[sd.s]; c.fillStyle = sd.color; c.globalAlpha = 0.1; this.rrect(c, z[0] - PK.MR, z[1] - PK.MR, z[2] - z[0] + PK.MR * 2, z[3] - z[1] + PK.MR * 2, 30); c.fill();
+      c.globalAlpha = 0.35; c.strokeStyle = sd.color; c.lineWidth = 3; c.setLineDash([14, 12]); c.stroke(); c.setLineDash([]); c.globalAlpha = 1; });
+    // center rings and lines
+    c.strokeStyle = 'rgba(255,79,216,.35)'; c.lineWidth = 6; c.beginPath(); c.arc(500, 500, 240, 0, Math.PI * 2); c.stroke();
+    c.strokeStyle = 'rgba(41,224,255,.25)'; c.lineWidth = 4; c.beginPath(); c.moveTo(0, 0); c.lineTo(W, W); c.moveTo(W, 0); c.lineTo(0, W); c.stroke();
+    c.restore();
+    c.restore();
+    pk.bg = cv;
+  },
+
+  glowLine(c, pts, col, w) {
+    [[w * 4.5, 0.12], [w * 2.2, 0.3], [w, 1]].forEach(([lw, a]) => {
+      c.globalAlpha = a; c.strokeStyle = col; c.lineWidth = lw; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) c.lineTo(pts[i], pts[i + 1]); c.stroke();
+    });
+    c.globalAlpha = 1;
+  },
+
+  draw(H, dt) {
+    const pk = H.pk, c = pk.ctx, s = H.state; if (!c) return;
+    const slot = document.getElementById('rbslot'); if (slot && pk.cv.parentNode !== slot) slot.appendChild(pk.cv);
+    if (!pk.bg) this.buildBg(H);
+    const now = performance.now() / 1000;
+    this.events(pk);
+    c.save();
+    if (pk.shake > 0.3) { c.translate((Math.random() - 0.5) * pk.shake, (Math.random() - 0.5) * pk.shake); pk.shake *= Math.pow(0.002, dt); }
+    c.drawImage(pk.bg, 0, 0);
+    c.save(); c.translate(PK.OX, PK.OY);
+    this.walls(c, pk, now);
+    this.bricks(c, pk, dt);
+    this.parts(c, pk, dt, 'under');
+    pk.pucks.forEach(p => this.puck(c, pk, p, now));
+    pk.mallets.forEach(m => this.mallet(c, pk, m, now));
+    this.parts(c, pk, dt, 'over');
+    this.pops(c, pk, dt);
+    c.restore(); c.restore();
+    this.panels(c, H, now);
+    if (s.phase === 'pk-intro') this.intro(c, pk, now);
+    if (s.paused) { c.fillStyle = '#0008'; c.fillRect(0, 0, 1920, 1080); }
+  },
+
+  walls(c, pk, now) {
+    const W = PK.W, C = PK.CH, G = PK.GOAL, lo = 500 - G / 2, hi = 500 + G / 2;
+    // chamfers + walls with goal gaps
+    const wallPts = s => s === 0 ? [[C, W, lo, W], [hi, W, W - C, W]] : s === 2 ? [[C, 0, lo, 0], [hi, 0, W - C, 0]] : s === 1 ? [[0, C, 0, lo], [0, hi, 0, W - C]] : [[W, C, W, lo], [W, hi, W, W - C]];
+    const full = s => s === 0 ? [C, W, W - C, W] : s === 2 ? [C, 0, W - C, 0] : s === 1 ? [0, C, 0, W - C] : [W, C, W, W - C];
+    const goalPts = s => s === 0 ? [lo, W, hi, W] : s === 2 ? [lo, 0, hi, 0] : s === 1 ? [0, lo, 0, hi] : [W, lo, W, hi];
+    this.glowLine(c, [0, W - C, C, W], '#bfe6ff', 6); this.glowLine(c, [0, C, C, 0], '#bfe6ff', 6); this.glowLine(c, [W - C, 0, W, C], '#bfe6ff', 6); this.glowLine(c, [W, W - C, W - C, W], '#bfe6ff', 6);
+    for (let s = 0; s < 4; s++) {
+      const sd = pk.sides.find(x => x.s === s);
+      if (!sd) { this.glowLine(c, full(s), '#bfe6ff', 6); continue; }
+      if (!sd.alive) { // bricked up
+        const g = goalPts(s), horiz = s === 0 || s === 2;
+        wallPts(s).forEach(p => this.glowLine(c, p, '#bfe6ff', 6));
+        for (let i = 0; i < 6; i++) {
+          const x = horiz ? lo + i * G / 6 : g[0] - 14, y = horiz ? g[1] - 14 : lo + i * G / 6;
+          c.fillStyle = i % 2 ? '#5b5470' : '#6d6585'; this.rrect(c, x + 2, y + 2, horiz ? G / 6 - 4 : 28, horiz ? 28 : G / 6 - 4, 5); c.fill();
+        }
+        continue;
+      }
+      wallPts(s).forEach(p => this.glowLine(c, p, '#bfe6ff', 6));
+      // goal mouth: a glowing net in the side's color
+      const g = goalPts(s), pulse = 0.6 + 0.4 * Math.sin(now * 4 + s);
+      const nx = s === 0 ? 0 : s === 2 ? 0 : s === 1 ? -1 : 1, ny = s === 0 ? 1 : s === 2 ? -1 : 0;
+      c.fillStyle = sd.color; c.globalAlpha = 0.25;
+      c.beginPath(); c.moveTo(g[0], g[1]); c.lineTo(g[2], g[3]); c.lineTo(g[2] + nx * 34, g[3] + ny * 34); c.lineTo(g[0] + nx * 34, g[1] + ny * 34); c.closePath(); c.fill(); c.globalAlpha = 1;
+      this.glowLine(c, g, sd.color, 4 + pulse * 2);
+      if (sd.shieldT > 0) { // energy shield across the goal
+        c.globalAlpha = 0.6 + 0.4 * Math.sin(now * 20);
+        this.glowLine(c, [g[0] - nx * 6, g[1] - ny * 6, g[2] - nx * 6, g[3] - ny * 6], '#9ef0ff', 10);
+        c.globalAlpha = 1;
+      }
+    }
+  },
+  bricks(c, pk, dt) {
+    pk.bricks.forEach(b => {
+      const col = this.HP[b.hp] || this.HP[1];
+      b.hitT = Math.max(0, b.hitT - dt);
+      c.fillStyle = col[0]; c.globalAlpha = 0.22; this.rrect(c, b.x - 6, b.y - 6, b.w + 12, b.h + 12, 12); c.fill(); c.globalAlpha = 1;
+      const g = c.createLinearGradient(0, b.y, 0, b.y + b.h); g.addColorStop(0, col[0]); g.addColorStop(1, col[1]);
+      c.fillStyle = b.hitT > 0 ? '#ffffff' : g; this.rrect(c, b.x, b.y, b.w, b.h, 8); c.fill();
+      c.fillStyle = 'rgba(255,255,255,.45)'; this.rrect(c, b.x + 5, b.y + 4, b.w - 10, 7, 3); c.fill();
+      if (b.hp < b.max) { // cracks
+        c.strokeStyle = 'rgba(10,0,30,.7)'; c.lineWidth = 2.5; c.beginPath();
+        c.moveTo(b.x + b.w * 0.2, b.y + b.h * 0.3); c.lineTo(b.x + b.w * 0.5, b.y + b.h * 0.5); c.lineTo(b.x + b.w * 0.4, b.y + b.h * 0.85);
+        c.moveTo(b.x + b.w * 0.5, b.y + b.h * 0.5); c.lineTo(b.x + b.w * 0.85, b.y + b.h * 0.4);
+        if (b.max - b.hp > 1) { c.moveTo(b.x + b.w * 0.15, b.y + b.h * 0.75); c.lineTo(b.x + b.w * 0.35, b.y + b.h * 0.6); }
+        c.stroke();
+      }
+    });
+  },
+  puck(c, pk, p, now) {
+    const owner = p.last ? pk.mallets.find(m => m.uid === p.last) : null, col = owner ? owner.color : '#ffffff';
+    const t = p.trail;
+    for (let i = 2; i < t.length; i += 2) { c.globalAlpha = (i / t.length) * 0.5; c.strokeStyle = col; c.lineWidth = PK.PR * 1.6 * (i / t.length); c.lineCap = 'round'; c.beginPath(); c.moveTo(t[i - 2], t[i - 1]); c.lineTo(t[i], t[i + 1]); c.stroke(); }
+    c.globalAlpha = 1;
+    c.fillStyle = 'rgba(0,0,0,.45)'; c.beginPath(); c.arc(p.x + 4, p.y + 6, PK.PR, 0, Math.PI * 2); c.fill();
+    c.fillStyle = col; c.globalAlpha = 0.3; c.beginPath(); c.arc(p.x, p.y, PK.PR + 9, 0, Math.PI * 2); c.fill(); c.globalAlpha = 1;
+    c.fillStyle = '#14141c'; c.beginPath(); c.arc(p.x, p.y, PK.PR, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = col; c.lineWidth = 5; c.beginPath(); c.arc(p.x, p.y, PK.PR - 3, 0, Math.PI * 2); c.stroke();
+    c.fillStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.ellipse(p.x - 6, p.y - 7, 7, 4, -0.6, 0, Math.PI * 2); c.fill();
+    if (p.serve) { c.strokeStyle = `rgba(255,255,255,${0.5 + 0.5 * Math.sin(now * 10)})`; c.lineWidth = 3; c.beginPath(); c.arc(p.x, p.y, PK.PR + 16 + Math.sin(now * 10) * 4, 0, Math.PI * 2); c.stroke(); }
+  },
+  mallet(c, pk, m, now) {
+    const sd = pk.sides.find(x => x.s === m.side); if (!sd || !sd.alive) return;
+    const r = m.r, col = m.color;
+    c.fillStyle = 'rgba(0,0,0,.45)'; c.beginPath(); c.arc(m.x + 6, m.y + 9, r, 0, Math.PI * 2); c.fill();
+    c.fillStyle = col; c.globalAlpha = 0.25; c.beginPath(); c.arc(m.x, m.y, r + 12, 0, Math.PI * 2); c.fill(); c.globalAlpha = 1;
+    const g = c.createRadialGradient(m.x - r * 0.35, m.y - r * 0.4, r * 0.1, m.x, m.y, r);
+    g.addColorStop(0, SumoArt.shade(col, 0.5)); g.addColorStop(0.6, col); g.addColorStop(1, SumoArt.shade(col, -0.4));
+    c.fillStyle = g; c.beginPath(); c.arc(m.x, m.y, r, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = SumoArt.shade(col, -0.5); c.lineWidth = 4; c.beginPath(); c.arc(m.x, m.y, r * 0.62, 0, Math.PI * 2); c.stroke();
+    const kg = c.createRadialGradient(m.x - 6, m.y - 8, 2, m.x, m.y, r * 0.5); kg.addColorStop(0, '#fff'); kg.addColorStop(1, SumoArt.shade(col, 0.2));
+    c.fillStyle = kg; c.beginPath(); c.arc(m.x, m.y, r * 0.5, 0, Math.PI * 2); c.fill();
+    c.font = `${Math.round(r * 0.62)}px system-ui`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(m.emoji, m.x, m.y + 2);
+    if (m.iceT > 0) { c.fillStyle = 'rgba(170,230,255,.55)'; c.beginPath(); c.arc(m.x, m.y, r + 4, 0, Math.PI * 2); c.fill(); c.strokeStyle = '#e8fbff'; c.lineWidth = 3; c.stroke(); }
+    if (m.megaT > 0) { c.strokeStyle = `rgba(255,224,102,${0.5 + 0.4 * Math.sin(now * 8)})`; c.lineWidth = 5; c.beginPath(); c.arc(m.x, m.y, r + 10, 0, Math.PI * 2); c.stroke(); }
+    // name tag on the rink side away from the goal
+    const ty = m.side === 0 ? m.y - r - 22 : m.side === 2 ? m.y + r + 24 : m.y - r - 20;
+    c.font = this.font(20, 800); c.lineWidth = 5; c.strokeStyle = '#05030f'; c.lineJoin = 'round';
+    c.strokeText(m.name.slice(0, 10), m.x, ty); c.fillStyle = '#fff'; c.fillText(m.name.slice(0, 10), m.x, ty);
+  },
+
+  // ---------- effects ----------
+  events(pk) {
+    const evs = pk.ev; pk.ev = [];
+    const nm = s => { const sd = pk.sides.find(x => x.s === s); return sd ? sd.name : ''; };
+    evs.forEach(e => {
+      if (e.type === 'hit') { this.sparks(pk, e.x, e.y, Math.min(14, 4 + e.sp / 120), e.m.color); this.snd('clack'); if (e.sp > 1100) pk.shake = Math.max(pk.shake, 8); }
+      else if (e.type === 'wall') { if (e.sp > 500) this.sparks(pk, e.x, e.y, 4, '#bfe6ff'); this.snd('tick'); }
+      else if (e.type === 'brick') { this.sparks(pk, e.x, e.y, 6, '#ffffff'); this.snd('clack'); }
+      else if (e.type === 'shatter') {
+        const col = (this.HP[e.max] || this.HP[1])[0];
+        for (let i = 0; i < 14; i++) { const a = Math.random() * 6.28, v = 150 + Math.random() * 350; pk.parts.push({ k: 'shard', x: e.x, y: e.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.7, age: 0, col, r: 5 + Math.random() * 7, rot: Math.random() * 6, layer: 'over' }); }
+        pk.parts.push({ k: 'ring', x: e.x, y: e.y, life: 0.4, age: 0, col, r: 20, layer: 'under' }); this.snd('shatter');
+      } else if (e.type === 'power') {
+        const p = PK.POWERS[e.t]; this.pop(pk, `${p[0]} ${p[1].toUpperCase()}!`, e.x, e.y - 40, 46, '#ffe066');
+        pk.parts.push({ k: 'ring', x: e.x, y: e.y, life: 0.6, age: 0, col: '#ffe066', r: 30, layer: 'over' });
+      } else if (e.type === 'goal') {
+        const sd = pk.sides.find(x => x.s === e.side), scorer = e.scorer ? pk.mallets.find(m => m.uid === e.scorer) : null;
+        const gx = e.side === 1 ? 160 : e.side === 3 ? 840 : 500, gy = e.side === 0 ? 860 : e.side === 2 ? 150 : 500;
+        this.pop(pk, 'GOAL!', gx, gy, 110, scorer ? scorer.color : '#ffffff');
+        const line = e.own ? `Own goal, ${nm(e.side)}! 🤦` : scorer ? `${scorer.name} scores on ${nm(e.side)}!` : `${nm(e.side)} lets one in!`;
+        this.pop(pk, line, gx, gy + (e.side === 0 ? -80 : 80), 34, '#ffffff', 1.8);
+        for (let i = 0; i < 60; i++) { const a = Math.random() * 6.28, v = 200 + Math.random() * 500; pk.parts.push({ k: 'conf', x: Math.max(0, Math.min(1000, e.x)), y: Math.max(0, Math.min(1000, e.y)), vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1.2, age: 0, col: scorer ? scorer.color : sd.color, r: 6, rot: Math.random() * 6, layer: 'over' }); }
+      } else if (e.type === 'out') { const gx = e.side === 1 ? 180 : e.side === 3 ? 820 : 500, gy = e.side === 0 ? 760 : e.side === 2 ? 250 : 420; this.pop(pk, `${nm(e.side)} is OUT!`, gx, gy, 44, '#ff6b5a', 2); }
+      else if (e.type === 'decided') { pk.pops = []; this.pop(pk, e.side !== null ? `${nm(e.side).toUpperCase()} WINS!` : 'NOBODY WINS!', 500, 420, 80, '#ffe066', 2); }
+      else if (e.type === 'overtime') this.pop(pk, 'OVERTIME! ANOTHER PUCK!', 500, 120, 50, '#ff4fd8', 1.6);
+      else if (e.type === 'rebuild') { this.pop(pk, 'NEW BRICKS!', 500, 500, 54, '#29e0ff'); this.snd('chime'); }
+      else if (e.type === 'serve') pk.parts.push({ k: 'ring', x: e.x, y: e.y, life: 0.5, age: 0, col: '#ffffff', r: 20, layer: 'under' });
+    });
+  },
+  snd(n) { const t = performance.now(); this._s = this._s || {}; if (t - (this._s[n] || 0) < 45) return; this._s[n] = t; Sound.play(n); },
+  sparks(pk, x, y, n, col) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = 250 + Math.random() * 500; pk.parts.push({ k: 'spark', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.3 + Math.random() * 0.2, age: 0, col, layer: 'over' }); } },
+  pop(pk, text, x, y, size, col, life) { pk.pops = pk.pops.filter(q => Math.hypot(q.x - x, q.y - y) > 140 || q.size !== size); pk.pops.push({ text, x: Math.max(160, Math.min(840, x)), y: Math.max(70, Math.min(930, y)), size, col, age: 0, life: life || 1.2, rot: (Math.random() - 0.5) * 0.15 }); if (pk.pops.length > 6) pk.pops.shift(); },
+  parts(c, pk, dt, layer) {
+    if (pk.parts.length > 600) pk.parts.splice(0, pk.parts.length - 600);
+    pk.parts = pk.parts.filter(p => {
+      if (p.layer !== layer) return true;
+      p.age += dt; if (p.age >= p.life) return false;
+      const k = p.age / p.life;
+      if (p.vx !== undefined) { p.x += p.vx * dt; p.y += p.vy * dt; const d = Math.pow(0.05, dt); p.vx *= d; p.vy *= d; }
+      c.globalAlpha = 1 - k;
+      if (p.k === 'spark') { c.strokeStyle = p.col; c.lineWidth = 3; c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x - p.vx * 0.03, p.y - p.vy * 0.03); c.stroke(); }
+      else if (p.k === 'shard' || p.k === 'conf') { c.save(); c.translate(p.x, p.y); c.rotate(p.rot + p.age * 10); c.fillStyle = p.col; c.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * (p.k === 'conf' ? 0.5 : 1)); c.restore(); }
+      else if (p.k === 'ring') { c.strokeStyle = p.col; c.lineWidth = 6 * (1 - k) + 1; c.beginPath(); c.arc(p.x, p.y, p.r + k * 90, 0, Math.PI * 2); c.stroke(); }
+      c.globalAlpha = 1; return true;
+    });
+  },
+  pops(c, pk, dt) {
+    pk.pops = pk.pops.filter(p => {
+      p.age += dt; if (p.age >= p.life) return false;
+      const t = p.age, k = t / p.life, s = t < 0.15 ? 0.4 + (t / 0.15) * 0.8 : t < 0.25 ? 1.2 - (t - 0.15) * 2 : 1;
+      c.save(); c.translate(p.x, p.y - k * 24); c.rotate(p.rot); c.scale(s, s); c.globalAlpha = k > 0.75 ? (1 - k) / 0.25 : 1;
+      c.font = this.font(p.size); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+      c.lineWidth = p.size * 0.2; c.strokeStyle = '#05030f'; c.strokeText(p.text, 0, 0);
+      c.fillStyle = p.col; c.fillText(p.text, 0, 0); c.restore(); c.globalAlpha = 1; return true;
+    });
+  },
+
+  // ---------- side panels ----------
+  panel(c, x, y, w, h) {
+    c.fillStyle = 'rgba(10,6,30,.75)'; this.rrect(c, x, y, w, h, 20); c.fill();
+    c.strokeStyle = 'rgba(41,224,255,.55)'; c.lineWidth = 3; c.stroke();
+  },
+  panels(c, H, now) {
+    const pk = H.pk;
+    this.panel(c, 24, 40, 400, 96 + pk.sides.length * 140);
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.font = this.font(36); c.fillStyle = '#fff'; c.fillText('🏒 PUCK PANIC', 224, 90);
+    pk.sides.forEach((sd, i) => {
+      const y = 140 + i * 140;
+      c.globalAlpha = sd.alive ? 1 : 0.4;
+      c.fillStyle = sd.color; c.globalAlpha *= 0.18; this.rrect(c, 40, y, 368, 124, 16); c.fill(); c.globalAlpha = sd.alive ? 1 : 0.4;
+      c.strokeStyle = sd.color; c.lineWidth = 3; this.rrect(c, 40, y, 368, 124, 16); c.stroke();
+      c.textAlign = 'left'; c.font = this.font(18, 800); c.fillStyle = '#bfe6ff'; c.fillText(PK.SIDE_NAMES[sd.s].toUpperCase() + ' GOAL', 60, y + 24);
+      c.font = this.font(27, 800); c.fillStyle = '#fff'; const nm = sd.name.length > 18 ? sd.name.slice(0, 17) + '…' : sd.name; c.fillText(nm, 60, y + 58);
+      for (let k = 0; k < PK.LIVES; k++) { c.fillStyle = k < sd.lives ? sd.color : 'rgba(255,255,255,.15)'; c.beginPath(); c.arc(72 + k * 34, y + 96, 12, 0, Math.PI * 2); c.fill(); if (k < sd.lives) { c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke(); } }
+      const tags = [sd.shieldT > 0 ? '🛡️' : '', pk.mallets.some(m => m.side === sd.s && m.megaT > 0) ? '🍳' : '', pk.mallets.some(m => m.side === sd.s && m.iceT > 0) ? '🧊' : '', sd.alive ? '' : '💀'].join('');
+      c.textAlign = 'right'; c.font = '30px system-ui'; c.fillText(tags, 396, y + 96);
+      c.globalAlpha = 1;
+    });
+    // right: round info and power-up guide
+    this.panel(c, 1496, 40, 400, 170);
+    c.textAlign = 'center'; c.font = this.font(22, 800); c.fillStyle = '#bfe6ff'; c.fillText('ROUND', 1696, 80);
+    c.font = this.font(56); c.fillStyle = '#fff'; c.fillText(`${pk.round} / ${PK.ROUNDS}`, 1696, 132);
+    const ot = Math.max(0, Math.ceil(pk.otNext - pk.t));
+    c.font = this.font(20, 800); c.fillStyle = ot <= 10 ? '#ff4fd8' : '#bfe6ff'; c.fillText(pk.t >= PK.OVERTIME ? `OVERTIME · next puck in ${ot}s` : `Overtime in ${ot}s`, 1696, 182);
+    this.panel(c, 1496, 236, 400, 330);
+    c.font = this.font(22, 800); c.fillStyle = '#bfe6ff'; c.fillText('BREAK BRICKS FOR…', 1696, 272);
+    c.textAlign = 'left';
+    [['🎱', 'Multi-puck', '2 extra pucks!'], ['🍳', 'Mega paddle', 'huge for 10s'], ['🛡️', 'Shield', 'goal sealed 8s'], ['🧊', 'Ice blast', 'freeze rivals 4s']].forEach(([e, n, d], i) => {
+      const y = 322 + i * 60; c.font = '34px system-ui'; c.fillText(e, 1520, y);
+      c.font = this.font(24, 800); c.fillStyle = '#fff'; c.fillText(n, 1570, y - 10); c.font = this.font(18, 700); c.fillStyle = '#bfe6ff'; c.fillText(d, 1570, y + 14);
+    });
+    this.panel(c, 1496, 592, 400, 150);
+    c.textAlign = 'center'; c.font = this.font(21, 800); c.fillStyle = '#fff';
+    ['Drag on your phone to move.', 'Let one in = lose a life.', 'Last goal standing wins!'].forEach((t, i) => c.fillText(t, 1696, 630 + i * 38));
+  },
+  intro(c, pk, now) {
+    const ti = pk.introRound === pk.round ? now - pk.introT : (pk.introRound = pk.round, pk.introT = now, 0);
+    c.fillStyle = `rgba(5,3,15,${Math.max(0, 0.55 - ti * 0.12)})`; c.fillRect(0, 0, 1920, 1080);
+    const n = 3 - Math.floor(ti), txt = ti < 0.9 ? `ROUND ${pk.round}` : n > 0 ? String(n) : 'FACE-OFF!';
+    const k = (ti % 1), s = 1.4 - Math.min(0.4, k * 1.2);
+    c.save(); c.translate(960, 520); c.scale(s, s);
+    c.font = this.font(ti < 0.9 ? 130 : 190); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+    c.lineWidth = 30; c.strokeStyle = '#05030f'; c.strokeText(txt, 0, 0);
+    c.lineWidth = 10; c.strokeStyle = '#ff4fd8'; c.strokeText(txt, 0, 0);
+    c.fillStyle = '#fff'; c.fillText(txt, 0, 0); c.restore();
+    if (pk.round === 1 && ti < 0.9) { c.font = this.font(40, 800); c.textAlign = 'center'; c.fillStyle = '#bfe6ff'; c.fillText('4-way air hockey · break the bricks · guard your goal!', 960, 660); }
+  }
+};
+
 
 
 const GAMES = { 'quick-draw': QuickDraw, 'buzzer-blitz': BuzzerBlitz, 'who-said-it': WhoSaidIt, 'pass-bomb': PassBomb, 'rock-bumpers': RockBumpers, 'boo-crew': BooCrew, 'noodle-brawl': NoodleBrawl, 'gulp-city': GulpCity, 'ghosted': Ghosted,
-  'bluff': Bluff, 'odd-one-out': OddOneOut, 'family-poll': FamilyPoll, 'sumo': Sumo, 'karts': Karts, 'bonk': Bonk };
+  'bluff': Bluff, 'odd-one-out': OddOneOut, 'family-poll': FamilyPoll, 'sumo': Sumo, 'karts': Karts, 'bonk': Bonk, 'puck': Puck };
 // lobby order: party games, then board game, then action games
-const GAME_LIST = [BuzzerBlitz, Bluff, WhoSaidIt, OddOneOut, FamilyPoll, PassBomb, Ghosted, Bonk, RockBumpers, Sumo, Karts, BooCrew, NoodleBrawl, GulpCity, QuickDraw];
+const GAME_LIST = [BuzzerBlitz, Bluff, WhoSaidIt, OddOneOut, FamilyPoll, PassBomb, Ghosted, Bonk, RockBumpers, Sumo, Puck, Karts, BooCrew, NoodleBrawl, GulpCity, QuickDraw];
 
 /* =====================================================================
    LANDING
