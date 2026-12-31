@@ -524,8 +524,8 @@ body.pskin-ghosted{background:radial-gradient(ellipse at 80% 0%,#3a2a6e,#12082a 
 .mhclsinfo img{width:80px;height:80px;border-radius:50%}
 .mhrow2{display:flex;gap:8px;margin-top:8px}.mhrow2 .btn{flex:1}
 .mhpin{display:flex;gap:8px;align-items:center;margin:8px 0}.mhpin input{flex:1;font-size:22px;padding:8px;border-radius:8px;width:80px}
-.mhnote{position:fixed;left:10px;right:10px;bottom:calc(14px + env(safe-area-inset-bottom));background:rgba(20,10,5,.95);border:2px solid #ffb74d;border-radius:12px;padding:10px;font-size:15px;transform:translateY(160%);transition:transform .2s;z-index:9}
-.mhnote.on{transform:none}
+.mhnote{position:fixed;left:10px;right:10px;bottom:calc(14px + env(safe-area-inset-bottom));background:rgba(20,10,5,.95);border:2px solid #ffb74d;border-radius:12px;padding:10px;font-size:15px;transform:translateY(calc(100% + 60px));visibility:hidden;transition:transform .2s;z-index:9}
+.mhnote.on{transform:none;visibility:visible}
 .mhph.play{display:flex;flex-direction:column;gap:6px}
 .mhtop{display:flex;gap:8px;align-items:center}
 .mhtop img{width:52px;height:52px;border-radius:50%;border:2px solid #ffd54f}
@@ -11391,8 +11391,18 @@ const Millhaven = {
   afterRender(H) { const slot = document.getElementById('rbslot'); if (slot && H.mh && H.mh.cv) slot.appendChild(H.mh.cv); },
 
   // ================= PHONE =================
+  // Firebase drops empty arrays/objects, so rebuild every list the phone reads
+  normMv(mv) {
+    mv = mv || {}; const A = (o, k) => { if (!Array.isArray(o[k])) o[k] = o[k] && typeof o[k] === 'object' ? Object.values(o[k]) : []; }, O = (o, k) => { if (!o[k] || typeof o[k] !== 'object') o[k] = {}; };
+    ['roster', 'ents', 'order', 'log'].forEach(k => A(mv, k)); ['picks', 'sheets', 'notice'].forEach(k => O(mv, k));
+    O(mv, 'town'); A(mv.town, 'bag'); O(mv.town, 'bd'); mv.town.gold = mv.town.gold || 0; mv.town.mat = mv.town.mat || 0;
+    if (mv.map) { ['traps', 'chests', 'web'].forEach(k => A(mv.map, k)); mv.map.seen = mv.map.seen || ''; mv.map.vis = mv.map.vis || ''; }
+    for (const u in mv.sheets) { const h = mv.sheets[u]; ['slots', 'smax', 'res', 'gear', 'up', 'conds', 'mods', 'stats'].forEach(k => O(h, k)); ['spells', 'feats'].forEach(k => A(h, k)); A(h.gear, 'trinkets'); O(h, 'w'); }
+    if (mv.shop) A(mv.shop, 'items'); if (mv.rest) O(mv.rest, 'done');
+    return mv;
+  },
   phoneRender(P) {
-    const mv = P.state.mv || {}; P.mh = P.mh || { mode: 'move', q: 0, tab: null };
+    const mv = this.normMv(P.state.mv); P.state.mv = mv; P.mh = P.mh || { mode: 'move', q: 0, tab: null };
     if (!mv.mode || mv.mode === 'loading' || mv.loading) return P.paint('mh-load', `<div class="mhph"><div class="pcenter"><div class="huge">📖</div><h1>Opening the family ledger…</h1></div></div>`);
     const me = (mv.sheets || {})[P.uid], picked = (mv.picks || {})[P.uid];
     if (mv.mode === 'setup' || (!me && !picked)) return this.phSetup(P, mv);
