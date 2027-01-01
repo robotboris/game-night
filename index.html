@@ -11509,7 +11509,7 @@ const MH_COND = { prone: '🫠', poisoned: '🤢', paralyzed: '🥶', frightened
 
 const Millhaven = {
   id: 'millhaven', name: 'Millhaven', emoji: '🗡️', minPlayers: 1, liveCanvas: true,
-  blurb: 'A cozy farming village… until the monsters came. Build heroes, crawl the Sunken Well, rebuild your town.',
+  blurb: 'A cozy farming-village adventure. Make your hero, meet the townsfolk, and explore the countryside together.',
 
   // ================= HOST =================
   hostStart(H) {
@@ -11548,6 +11548,12 @@ const Millhaven = {
     const [cmd, val] = String(arg).split(':');
     if (cmd === 'start') return this.beginAdventure(H);
     if (cmd === 'famAsk') { m.ui.fam = true; return this.publish(H, true); }
+    if (cmd === 'resetAsk') { m.ui.reset = true; return this.publish(H, true); }
+    if (cmd === 'resetNo') { m.ui.reset = false; return this.publish(H, true); }
+    if (cmd === 'resetYes') { // fresh village from Act I; heroes keep their levels & gear
+      m.ui.reset = false; if (G.mode !== 'setup') return;
+      G.town = MHF.newTown(); this.saveAll(H); Sound.play('chime'); toast('🏚️ A brand-new Millhaven awaits!'); return this.publish(H, true);
+    }
     if (cmd === 'famCancel') { m.ui.fam = false; return this.publish(H, true); }
     if (cmd === 'famSave') { const inp = document.getElementById('mhfam'); const k = MHSave.setFam(inp && inp.value); m.ui.fam = false; if (k) { H.setState({ mv: { mode: 'loading', v: ++m.v } }); return this.loadFamily(H, k); } return this.publish(H, true); }
     if (cmd === 'rest') { this.longRest(H); return; }
@@ -11595,6 +11601,12 @@ const Millhaven = {
       G.heroes[hid] = { hid, name, cls: cls.id, g: inp.g === 'f' ? 'f' : 'm', lvl: 1, xp: 0, gear: {}, up: {}, pin: inp.pin ? MHSave.pinHash(inp.pin) : '', created: Date.now(), owner: (H.players[uid] || {}).name || '' };
       G.picks[uid] = hid; Sound.play('chime'); this.saveAll(H);
     } else if (inp.c === 'unpick') delete G.picks[uid];
+    else if (inp.c === 'delHero') {
+      const h = G.heroes[inp.hid]; if (!h || h.temp) return this.notice(H, uid, 'That hero is gone');
+      if (Object.values(G.picks).includes(inp.hid) || Object.values(G.ents).some(e => e.hid === inp.hid)) return this.notice(H, uid, "Can't delete a hero someone is playing");
+      if (h.pin && h.pin !== MHSave.pinHash(inp.pin || '')) return this.notice(H, uid, 'Wrong PIN 🔒');
+      delete G.heroes[inp.hid]; this.saveAll(H); this.notice(H, uid, `🗑️ ${h.name} was deleted`);
+    }
     this.publish(H, G.mode === 'setup');
   },
   autoPickBots(H) {
@@ -11956,7 +11968,7 @@ const Millhaven = {
   onInput(H, uid, inp) {
     const G = this.G(H); if (!G || H.state.paused) return;
     if (G.mode === 'setup') return this.onSetupInput(H, uid, inp);
-    if (['pick', 'create', 'unpick'].includes(inp.c)) { this.onSetupInput(H, uid, inp); this.addLateHero(H, uid); return this.publish(H, true); }
+    if (['pick', 'create', 'unpick', 'delHero'].includes(inp.c)) { this.onSetupInput(H, uid, inp); this.addLateHero(H, uid); return this.publish(H, true); }
     const h = this.heroOf(H, uid); if (!h) return;
     if (inp.c === 'auto') { h.auto = !!inp.on; this.publish(H); if (h.auto && G.combat && MHR.current(G) === h) this.runAutoTurn(H, h); return; }
     if (G.shop && G.shop.uid === uid && ['buy', 'haggle', 'rebuild', 'rebuildOre', 'upgrade', 'shopDone', 'craft'].includes(inp.c)) return this.shopCmd(H, uid, inp);
@@ -12109,7 +12121,8 @@ const Millhaven = {
         <div class="mhfam">Family ledger: <b>${esc(m.fam)}</b> · ${Object.values(G.heroes).filter(h => !h.temp).length} saved heroes · ${G.town.prologueDone ? `Act II · ${G.town.wins || 0} Butcher kills` : 'New village'}
         ${m.saveWarn ? '<div class="mhwarn">💾 Saving on this TV only — update the Firebase rules to save to the cloud.</div>' : ''}</div>
         ${m.ui.fam ? `<div class="mhrow"><input id="mhfam" class="nav" data-nav="mh-faminput" maxlength="24" value="${esc(m.fam)}" style="font-size:3vh;padding:1vh;flex:1">${btn('famSave', 'Load')}${btn('famCancel', 'Cancel')}</div>` : ''}
-        <div class="mhbtns">${btn('start', '⚔️ Begin the adventure', 'primary', `${ready ? 'data-autofocus' : 'disabled'}`)}${btn('famAsk', '📖 Change family')}${`<button class="btn nav" data-nav="mh-lobby" data-action="toLobby">Back to lobby</button>`}</div></div></div>`;
+        ${m.ui.reset ? `<div class="mhwarn" style="margin-top:1vh">🏚️ Start a brand-new village from Act I? Your heroes keep their levels, gear and skills. The town, gold, bag, quests and world map start fresh.<div class="mhbtns">${btn('resetYes', 'Yes, start over', 'primary', 'data-autofocus')}${btn('resetNo', 'Cancel')}</div></div>` : ''}
+        <div class="mhbtns">${btn('start', G.town.prologueDone ? '⚔️ Continue: Act II' : '⚔️ Begin the adventure', 'primary', `${ready && !m.ui.reset ? 'data-autofocus' : 'disabled'}`)}${G.town.prologueDone ? btn('resetAsk', '🏚️ Start over (Act I)') : ''}${btn('famAsk', '📖 Change family')}${`<button class="btn nav" data-nav="mh-lobby" data-action="toLobby">Back to lobby</button>`}</div></div></div>`;
     } else if (G.mode === 'hub' && G.descend) {
       ov = `<div class="mhov mhcenter"><div class="mhcard"><h2>🕳️ ${esc(MHD.village.act2HubTier0.interactables.find(i => i.id === 'well').label)}</h2>
         <div class="mhseed">Seed: <b>${esc(G.pendingSeed || '')}</b></div><div class="muted">Same seed = same dungeon. Share it with friends!</div>
@@ -12184,11 +12197,15 @@ const Millhaven = {
     }
     if (L.creating) return this.phCreate(P, mv);
     const list = (mv.roster || []).filter(h => !taken.includes(h.hid));
-    const key = 'mh-roster-' + list.map(h => h.hid + h.lvl).join(',') + (L.pinFor || '');
+    const key = 'mh-roster-' + list.map(h => h.hid + h.lvl).join(',') + (L.pinFor || '') + '|' + (L.delFor || '');
     if (!P.paint(key, `<div class="mhph"><h1>Choose your hero</h1>
-      ${list.length ? `<div class="mhlist">${list.map(h => `<button class="mhhero" data-hid="${esc(h.hid)}"><img src="art/millhaven/hero_${h.cls}_${h.g}_01.webp" alt=""><span><b>${esc(h.name)}</b><br><small>Lv ${h.lvl} ${esc(MHR.CLS(h.cls).name)}${h.lock ? ' 🔒' : ''}${h.owner ? ' · ' + esc(h.owner) : ''}</small></span></button>`).join('')}</div>` : '<div class="muted">No saved heroes yet in this family.</div>'}
+      ${list.length ? `<div class="mhlist">${list.map(h => `<div style="display:flex;gap:6px;align-items:stretch"><button class="mhhero" style="flex:1" data-hid="${esc(h.hid)}"><img src="art/millhaven/hero_${h.cls}_${h.g}_01.webp" alt=""><span><b>${esc(h.name)}</b><br><small>Lv ${h.lvl} ${esc(MHR.CLS(h.cls).name)}${h.lock ? ' 🔒' : ''}${h.owner ? ' · ' + esc(h.owner) : ''}</small></span></button><button class="btn mhdel" data-del="${esc(h.hid)}" aria-label="Delete hero" style="width:52px;padding:0;font-size:20px">🗑️</button></div>`).join('')}</div>` : '<div class="muted">No saved heroes yet in this family.</div>'}
       ${L.pinFor ? `<div class="mhpin"><div>PIN for this hero:</div><input id="mhpin" inputmode="numeric" maxlength="4" autocomplete="off"><button class="btn primary" id="mhpinok">Unlock</button></div>` : ''}
+      ${L.delFor ? (() => { const d = list.find(x => x.hid === L.delFor) || {}; return `<div class="mhpin" style="flex-direction:column;align-items:stretch;text-align:center"><div>🗑️ Delete <b>${esc(d.name || '')}</b> forever? This can't be undone.</div>${d.lock ? '<input id="mhdelpin" inputmode="numeric" maxlength="4" placeholder="PIN" autocomplete="off">' : ''}<div class="mhrow2"><button class="btn" id="mhdelok" style="background:#c62828;color:#fff">Delete</button><button class="btn" id="mhdelno">Cancel</button></div></div>`; })() : ''}
       <button class="btn primary" id="mhnew">✨ Create a new hero</button><div class="mhnote" id="mhnote"></div></div>`)) return this.phNotice(P, mv);
+    document.querySelectorAll('.mhdel').forEach(b => b.onclick = e => { e.stopPropagation(); L.delFor = b.dataset.del; L.pinFor = null; P.renderKey = ''; P.render(); });
+    const dok = document.getElementById('mhdelok'); if (dok) dok.onclick = () => { const pe = document.getElementById('mhdelpin'); this.send(P, { c: 'delHero', hid: L.delFor, pin: pe ? pe.value : '' }); L.delFor = null; P.renderKey = ''; P.render(); };
+    const dno = document.getElementById('mhdelno'); if (dno) dno.onclick = () => { L.delFor = null; P.renderKey = ''; P.render(); };
     document.querySelectorAll('.mhhero').forEach(b => b.onclick = () => { const h = list.find(x => x.hid === b.dataset.hid); if (h.lock) { L.pinFor = h.hid; P.renderKey = ''; P.render(); } else this.send(P, { c: 'pick', hid: h.hid }); });
     document.getElementById('mhnew').onclick = () => { L.creating = { cls: 'fighter', g: 'm' }; P.renderKey = ''; P.render(); };
     const ok = document.getElementById('mhpinok'); if (ok) ok.onclick = () => { this.send(P, { c: 'pick', hid: L.pinFor, pin: document.getElementById('mhpin').value }); L.pinFor = null; };
@@ -12743,7 +12760,7 @@ function Landing(view) {
     submitCode: () => {
       const v = (document.getElementById('codein').value || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
       if (v.length !== 4) return toast('Room codes are 4 letters');
-      location.href = location.pathname + '?room=' + v;
+      location.href = location.pathname + '?room=' + v + '&v=' + VERSION;
     }
   };
   if (view === 'join') {
@@ -12990,7 +13007,7 @@ const Host = {
   },
 
   // --- rendering ---
-  joinUrl() { return location.origin + location.pathname + '?room=' + this.code; },
+  joinUrl() { return location.origin + location.pathname + '?room=' + this.code + '&v=' + VERSION; }, // version in the link so phones never load a stale copy
 
   render() {
     if (!this.ref) return;
